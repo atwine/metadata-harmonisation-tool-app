@@ -1,0 +1,66 @@
+# Copies every branch and tag of this repository to the elwazi organisation's
+# copy, so work pushed here always reaches the owner of the software.
+#
+# Runs after every push, and once a day as a safety net. The daily run is the
+# one that covers branches which do not contain this file yet, because GitHub
+# starts scheduled runs from the default branch only.
+#
+# One direction only: this repository -> elwazi. It never overwrites. If a
+# branch was changed directly on elwazi and then changed here as well, the push
+# for that branch is refused, this run turns red and GitHub emails the owner.
+# That red run is the reminder to bring the two back in line by hand.
+#
+# Needs one secret, ELWAZI_MIRROR_KEY: the private half of a deploy key that
+# can write to elwazi/metadata-harmonisation-tool-app and to nothing else.
+name: mirror-to-elwazi
+
+on:
+  push:
+  schedule:
+    - cron: "30 5 * * *"
+  workflow_dispatch:
+
+# One copy at a time; a newer push waits for the one in progress to finish.
+concurrency:
+  group: mirror-to-elwazi
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  mirror:
+    name: Copy branches and tags to elwazi
+    # The elwazi copy contains this file too. It must not try to copy itself.
+    if: github.repository == 'atwine/metadata-harmonisation-tool-app'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      TARGET: git@github.com:elwazi/metadata-harmonisation-tool-app.git
+    steps:
+      - name: Fetch every branch and tag of this repository
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: |
+          git init --quiet --bare mirror.git
+          auth="$(printf 'x-access-token:%s' "$GITHUB_TOKEN" | base64 -w0)"
+          git -C mirror.git -c "http.extraheader=AUTHORIZATION: basic $auth" \
+            fetch --quiet --prune "https://github.com/${GITHUB_REPOSITORY}.git" \
+            '+refs/heads/*:refs/heads/*' '+refs/tags/*:refs/tags/*'
+
+      - name: Push them to elwazi (never forced)
+        env:
+          ELWAZI_MIRROR_KEY: ${{ secrets.ELWAZI_MIRROR_KEY }}
+        run: |
+          umask 077
+          mkdir -p "$RUNNER_TEMP/ssh"
+          printf '%s\n' "$ELWAZI_MIRROR_KEY" > "$RUNNER_TEMP/ssh/key"
+          # GitHub's published SSH host key, so the push cannot be sent to an impostor.
+          echo "github.com ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIOMqqnkVzrm0SdG6UOoqKLsabgH5C9okWi0dh2l9GKJl" \
+            > "$RUNNER_TEMP/ssh/known_hosts"
+          export GIT_SSH_COMMAND="ssh -i $RUNNER_TEMP/ssh/key -o IdentitiesOnly=yes -o UserKnownHostsFile=$RUNNER_TEMP/ssh/known_hosts -o StrictHostKeyChecking=yes"
+          git -C mirror.git push "$TARGET" 'refs/heads/*:refs/heads/*' 'refs/tags/*:refs/tags/*'
+
+      - name: Remove the key
+        if: always()
+        run: rm -rf "$RUNNER_TEMP/ssh"
