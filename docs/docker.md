@@ -16,8 +16,9 @@ and no shared/hosted AI backend is used.
 
 - **Prebuilt (recommended):** download the single file `docker-compose.hub.yml` and run
   `docker compose -f docker-compose.hub.yml pull`, then `... up`. No cloning, no building.
-  The README ("Running via Docker Compose", Way 1) has the exact steps for Windows and Mac.
-- **Build from source:** clone the repo and run `docker compose up`. Slower, for developers.
+  The [README](../README.md) ("Run it") has the exact steps for Windows and Mac.
+- **Build from source:** clone the repo and run `docker compose up`. Slower, for developers
+  (see the [developer guide](development.md)).
 
 The commands in the rest of this page are written for the build-from-source way. If you
 use the prebuilt file, add `-f docker-compose.hub.yml` to each one — for example
@@ -67,6 +68,14 @@ volume and aren't re-downloaded.
 By default the app is reachable **only from your own computer**: Docker publishes ports
 8080 and 8000 on `127.0.0.1`, so other devices on your Wi-Fi or lab network cannot connect.
 This matters because the app has no login and holds participant data.
+
+**Check after updating (prebuilt way).** Since version 0.8.12 the compose file keeps the app
+reachable from your own computer only; an old copy of the file still opens it to everyone on
+your network, even with the newest images. To check yours, run
+`docker compose -f docker-compose.hub.yml config | grep -E "host_ip|published"` (in
+PowerShell, replace `grep -E "host_ip|published"` with `Select-String "host_ip|published"`).
+You should see `host_ip: 127.0.0.1` above each `published` line. If there is no `host_ip` line,
+or it says `0.0.0.0`, download the file again (step 2 in the README).
 
 To open it to other devices on purpose, set `MHT_BIND_ADDRESS` before `docker compose up`
 (in your shell, or in a `.env` file next to the compose file):
