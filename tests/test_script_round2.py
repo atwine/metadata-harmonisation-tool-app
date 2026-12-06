@@ -75,7 +75,8 @@ def test_other_import_failure_names_the_real_error(tmp_path):
 # ---- 2. decimal commas ----
 
 COMMA_CSV = "id;wt\n1;78,6\n2;80,1\n3;65,25\n"
-WT_ROWS = [m("id", "Id"), m("wt", "Weight", src="float", tgt="float")]
+# The formula "x" keeps the value and applies the two types; with no formula the value is copied as it is.
+WT_ROWS = [m("id", "Id"), m("wt", "Weight", "Direct", "x", src="float", tgt="float")]
 HINT = 'these look like decimal commas: re-run with --decimal ","'
 
 
@@ -104,7 +105,7 @@ def test_decimal_comma_option_reads_the_numbers(tmp_path):
 
 
 def test_decimal_comma_with_integer_target_cuts_decimals_like_the_app(tmp_path):
-    rows = [m("id", "Id"), m("wt", "Weight", src="float", tgt="integer")]
+    rows = [m("id", "Id"), m("wt", "Weight", "Direct", "x", src="float", tgt="integer")]
     result = run_comma(tmp_path, "--decimal", ",", rows=rows)
     assert result.returncode == 0, result.stderr
     assert read_cells(tmp_path / "o.csv")["Weight"].tolist() == ["78", "80", "65"]
@@ -375,7 +376,7 @@ INT = "decimals are cut off, not rounded (78.6 becomes 78)"
 
 
 def test_boolean_target_on_text_is_explained(tmp_path):
-    rows = [m("id", "Id"), m("smoker", "Smoker", src="string", tgt="boolean")]
+    rows = [m("id", "Id"), m("smoker", "Smoker", "Direct", "x", src="string", tgt="boolean")]
     text, report = reports_for(tmp_path, rows, "id,smoker\n1,Yes\n2,No\n")
     assert BOOL in text
     assert any(BOOL in n for n in variable(report, "smoker")["notes"])
@@ -383,7 +384,7 @@ def test_boolean_target_on_text_is_explained(tmp_path):
 
 
 def test_integer_target_on_decimals_is_explained(tmp_path):
-    rows = [m("id", "Id"), m("wt", "Weight", src="float", tgt="integer")]
+    rows = [m("id", "Id"), m("wt", "Weight", "Direct", "x", src="float", tgt="integer")]
     text, report = reports_for(tmp_path, rows, "id,wt\n1,78.6\n2,80.1\n")
     assert INT in text
     assert any(INT in n for n in variable(report, "wt")["notes"])

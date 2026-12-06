@@ -181,17 +181,20 @@ class Variable:
     def convert(self, val, stats):
         """Returns the output value for one non-empty source value."""
         if not self.has_instr:
-            return dtype_cast(val, self.tgt_dtype)
+            return val
         if self.rule == "math":
             x = dtype_cast(val, self.src_dtype)
             if isinstance(x, float) and math.isnan(x):
-                return NAN
+                raise ValueError("Value cannot be read as %s" % self.src_dtype)
             if self.compile_error is not None:
                 raise self.compile_error
             x = SafeEvaluator().eval_node(self.tree.body, {"x": x})
             if isinstance(x, str) and len(x) > MAX_RESULT_CHARS:
                 raise ResultTooLong("result longer than %d characters" % MAX_RESULT_CHARS)
-            return dtype_cast(x, self.tgt_dtype)
+            result = dtype_cast(x, self.tgt_dtype)
+            if isinstance(result, float) and math.isnan(result):
+                raise ValueError("Result cannot be written as %s" % self.tgt_dtype)
+            return result
         if self.rule == "lookup":
             if self.too_long:
                 return NAN
@@ -202,7 +205,7 @@ class Variable:
                 return self.mapping[key]
             stats.add_unseen(key)
             return NAN
-        return dtype_cast(val, self.tgt_dtype)
+        return val
 
 
 class Stats:
@@ -502,9 +505,9 @@ def variable_notes(var, s, args):
     if s.source_empty:
         notes.append("This variable has empty cells. Remember that text such as NA, N/A, n/a, NaN, null and None is read as empty "
                      "(the app does the same), so a rule for those words never applies.")
-    if var.rule != "lookup" and var.src_dtype == "string" and var.tgt_dtype == "boolean":
+    if var.rule == "math" and var.src_dtype == "string" and var.tgt_dtype == "boolean":
         notes.append('Target type is boolean and the source is text: any non-empty text becomes True, including "No" and "False".')
-    if var.rule != "lookup" and var.src_dtype == "float" and var.tgt_dtype == "integer":
+    if var.rule == "math" and var.src_dtype == "float" and var.tgt_dtype == "integer":
         notes.append("Target type is integer and the source has decimals: decimals are cut off, not rounded (78.6 becomes 78).")
     return notes
 
