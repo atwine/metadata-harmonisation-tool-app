@@ -79,9 +79,10 @@ None. The researcher on their own computer can use every route.
 Not findings under this audit's scope, but worth a look with
 `/security-review`:
 
-- `GET /api/ai-config/models` takes the vLLM API key as a URL query
-  parameter (`?api_key=`), so it can end up in server and proxy logs and
-  browser history. A request header or POST body keeps it out of URLs.
+- At the time of the audit, `GET /api/ai-config/models` took the vLLM API
+  key as a URL query parameter (`?api_key=`). Fixed since: the key now
+  travels in the `X-Api-Key` request header, which keeps it out of URLs,
+  logs and browser history.
 - `GET /api/ai-config/models` and `POST /api/ai-config/test` connect to any
   `base_url` they are given. Once F1 and F3 are fixed only the researcher can
   call them, which removes most of the risk.
