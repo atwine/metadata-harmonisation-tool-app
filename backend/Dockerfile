@@ -25,5 +25,10 @@ EXPOSE 8000
 
 # No --reload: this is the packaged runtime, not the dev server (dev still
 # uses run_backend.py, which keeps its file-watcher for local iteration).
+# Accepted false alarm (owner, 2026-10-08): the container starts as root only to fix
+# the ownership of the mounted data folders, then backend-entrypoint.sh runs the app
+# through gosu as an ordinary user. A USER line here would break Linux installs.
+# nosemgrep: dockerfile.security.missing-user-entrypoint.missing-user-entrypoint
 ENTRYPOINT ["/usr/local/bin/backend-entrypoint.sh"]
+# nosemgrep: dockerfile.security.missing-user.missing-user
 CMD ["python", "-m", "uvicorn", "main:app", "--app-dir", "backend", "--host", "0.0.0.0", "--port", "8000"]

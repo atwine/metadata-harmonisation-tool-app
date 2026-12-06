@@ -9,37 +9,17 @@
 // Additionally, you should also exclude this file from your linter and/or formatter to prevent it from being checked or modified.
 
 import { Route as rootRouteImport } from './routes/__root'
-import { Route as UploadStudiesRouteImport } from './routes/upload-studies'
-import { Route as UploadCodebookRouteImport } from './routes/upload-codebook'
-import { Route as MapStudiesRouteImport } from './routes/map-studies'
-import { Route as InitialiseRouteImport } from './routes/initialise'
-import { Route as EvalQuestionnaireRouteImport } from './routes/eval-questionnaire'
-import { Route as DownloadResultsRouteImport } from './routes/download-results'
 import { Route as IndexRouteImport } from './routes/index'
+import { Route as DownloadResultsRouteImport } from './routes/download-results'
+import { Route as EvalQuestionnaireRouteImport } from './routes/eval-questionnaire'
+import { Route as InitialiseRouteImport } from './routes/initialise'
+import { Route as MapStudiesRouteImport } from './routes/map-studies'
+import { Route as UploadCodebookRouteImport } from './routes/upload-codebook'
+import { Route as UploadStudiesRouteImport } from './routes/upload-studies'
 
-const UploadStudiesRoute = UploadStudiesRouteImport.update({
-  id: '/upload-studies',
-  path: '/upload-studies',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const UploadCodebookRoute = UploadCodebookRouteImport.update({
-  id: '/upload-codebook',
-  path: '/upload-codebook',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const MapStudiesRoute = MapStudiesRouteImport.update({
-  id: '/map-studies',
-  path: '/map-studies',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const InitialiseRoute = InitialiseRouteImport.update({
-  id: '/initialise',
-  path: '/initialise',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const EvalQuestionnaireRoute = EvalQuestionnaireRouteImport.update({
-  id: '/eval-questionnaire',
-  path: '/eval-questionnaire',
+const IndexRoute = IndexRouteImport.update({
+  id: '/',
+  path: '/',
   getParentRoute: () => rootRouteImport,
 } as any)
 const DownloadResultsRoute = DownloadResultsRouteImport.update({
@@ -47,9 +27,29 @@ const DownloadResultsRoute = DownloadResultsRouteImport.update({
   path: '/download-results',
   getParentRoute: () => rootRouteImport,
 } as any)
-const IndexRoute = IndexRouteImport.update({
-  id: '/',
-  path: '/',
+const EvalQuestionnaireRoute = EvalQuestionnaireRouteImport.update({
+  id: '/eval-questionnaire',
+  path: '/eval-questionnaire',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const InitialiseRoute = InitialiseRouteImport.update({
+  id: '/initialise',
+  path: '/initialise',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const MapStudiesRoute = MapStudiesRouteImport.update({
+  id: '/map-studies',
+  path: '/map-studies',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const UploadCodebookRoute = UploadCodebookRouteImport.update({
+  id: '/upload-codebook',
+  path: '/upload-codebook',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const UploadStudiesRoute = UploadStudiesRouteImport.update({
+  id: '/upload-studies',
+  path: '/upload-studies',
   getParentRoute: () => rootRouteImport,
 } as any)
 
@@ -123,39 +123,11 @@ export interface RootRouteChildren {
 
 declare module '@tanstack/react-router' {
   interface FileRoutesByPath {
-    '/upload-studies': {
-      id: '/upload-studies'
-      path: '/upload-studies'
-      fullPath: '/upload-studies'
-      preLoaderRoute: typeof UploadStudiesRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/upload-codebook': {
-      id: '/upload-codebook'
-      path: '/upload-codebook'
-      fullPath: '/upload-codebook'
-      preLoaderRoute: typeof UploadCodebookRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/map-studies': {
-      id: '/map-studies'
-      path: '/map-studies'
-      fullPath: '/map-studies'
-      preLoaderRoute: typeof MapStudiesRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/initialise': {
-      id: '/initialise'
-      path: '/initialise'
-      fullPath: '/initialise'
-      preLoaderRoute: typeof InitialiseRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/eval-questionnaire': {
-      id: '/eval-questionnaire'
-      path: '/eval-questionnaire'
-      fullPath: '/eval-questionnaire'
-      preLoaderRoute: typeof EvalQuestionnaireRouteImport
+    '/': {
+      id: '/'
+      path: '/'
+      fullPath: '/'
+      preLoaderRoute: typeof IndexRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/download-results': {
@@ -165,11 +137,39 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof DownloadResultsRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/': {
-      id: '/'
-      path: '/'
-      fullPath: '/'
-      preLoaderRoute: typeof IndexRouteImport
+    '/eval-questionnaire': {
+      id: '/eval-questionnaire'
+      path: '/eval-questionnaire'
+      fullPath: '/eval-questionnaire'
+      preLoaderRoute: typeof EvalQuestionnaireRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/initialise': {
+      id: '/initialise'
+      path: '/initialise'
+      fullPath: '/initialise'
+      preLoaderRoute: typeof InitialiseRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/map-studies': {
+      id: '/map-studies'
+      path: '/map-studies'
+      fullPath: '/map-studies'
+      preLoaderRoute: typeof MapStudiesRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/upload-codebook': {
+      id: '/upload-codebook'
+      path: '/upload-codebook'
+      fullPath: '/upload-codebook'
+      preLoaderRoute: typeof UploadCodebookRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/upload-studies': {
+      id: '/upload-studies'
+      path: '/upload-studies'
+      fullPath: '/upload-studies'
+      preLoaderRoute: typeof UploadStudiesRouteImport
       parentRoute: typeof rootRouteImport
     }
   }
