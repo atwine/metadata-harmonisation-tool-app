@@ -71,7 +71,13 @@ export const useInitialiseStore = create<InitialiseState>((set, get) => ({
       });
 
       if (!resp.ok || !resp.body) {
-        appendLog({ text: `Error: ${resp.statusText}`, type: "error" });
+        // The backend's own sentence ("already running", "prompt too long") says more
+        // than the status text ("Conflict").
+        const detail = await resp
+          .json()
+          .then((data) => (typeof data?.detail === "string" ? data.detail : ""))
+          .catch(() => "");
+        appendLog({ text: `Error: ${detail || resp.statusText}`, type: "error" });
         sawError = true;
         return;
       }

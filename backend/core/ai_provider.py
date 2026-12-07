@@ -30,7 +30,9 @@ class AIProviderError(Exception):
 _METERED_PROVIDERS = frozenset({AIProvider.OPENAI, AIProvider.ANTHROPIC, AIProvider.AZURE_OPENAI})
 
 
-EMBED_CACHE_MAX = 50_000
+# One 768-number vector held as a Python list takes about 25 KB (measured), so 5,000
+# entries is roughly 125 MB; larger models use two to four times that.
+EMBED_CACHE_MAX = 5_000
 
 
 class SlotResult(NamedTuple):

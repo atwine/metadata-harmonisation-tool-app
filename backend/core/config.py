@@ -77,6 +77,7 @@ def _never_an_ai_server(ip) -> bool:
 def validate_base_url(base_url: str) -> str:
     """Returns the address (with http:// added when it was left off, as Ollama allows),
     or raises ConfigError before anything is sent to it."""
+    base_url = base_url.strip()  # a space or line break left by copy and paste
     if re.search(r"\s", base_url):
         raise ConfigError(BAD_ADDRESS)
     if "://" not in base_url:
@@ -96,6 +97,9 @@ def validate_base_url(base_url: str) -> str:
             addresses = [ipaddress.ip_address(info[4][0].split("%")[0]) for info in socket.getaddrinfo(host, None)]
         except (OSError, ValueError):
             addresses = []  # unknown name: the call itself will fail with a clear message
+    if any(ip.is_unspecified for ip in addresses):
+        # vLLM prints "running on http://0.0.0.0:8000" at start-up, so people paste it.
+        raise ConfigError("Use 127.0.0.1 or localhost in the AI server address instead of 0.0.0.0.")
     if any(_never_an_ai_server(ip) for ip in addresses):
         raise ConfigError(BAD_ADDRESS)
     return base_url

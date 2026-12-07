@@ -137,3 +137,13 @@ class ModelConfigNoPing(ModelConfig):
 
 def test_an_ollama_address_without_http_in_front_still_works():
     assert validate_base_url("localhost:11434") == "http://localhost:11434"
+
+
+@pytest.mark.parametrize("pasted", ["https://myres.openai.azure.com/ ", " http://localhost:11434", "http://localhost:11434\n"])
+def test_a_space_left_by_copy_and_paste_is_ignored(pasted):
+    assert validate_base_url(pasted) == pasted.strip()
+
+
+def test_the_address_vllm_prints_at_startup_gets_a_helpful_refusal():
+    with pytest.raises(ConfigError, match="127.0.0.1"):
+        validate_base_url("http://0.0.0.0:8000")

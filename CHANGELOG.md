@@ -29,6 +29,10 @@ All notable changes to this project are documented here. Format loosely follows 
 - **Map Studies no longer opens on a study that is not there.** The page started with a built-in study name selected and kept a deleted study selected.
 - **Azure deployments are used for embeddings too, and cached embeddings are kept per provider and model.** Switching model or server no longer reuses vectors from the previous one.
 - **Description generation reports a total AI failure.** When every call failed, Initialise said the step was done.
+- **An AI server address pasted with a space or line break at the end works.** It was refused as "not allowed".
+- **`http://0.0.0.0:8000` gets a clear answer.** vLLM prints that address at start-up; the app now says to use `127.0.0.1` or `localhost` instead.
+- **A refused Initialise run says why.** Starting a second run, or sending a prompt that is too long, showed "Error: Conflict"; it now shows the app's own sentence.
+- **The embedding cache holds 5,000 entries, not 50,000.** A full cache at the old limit would have taken more than 1 GB of memory.
 
 ### Added
 - **Download a script to transform your full dataset.** The Download Results page has a new "Download script" button for each study. The script (`transform_<study>.py`) applies the study's confirmed mappings and transformations to your own full CSV on your own computer, so the full data never goes through the app. Run `python transform_<study>.py --input my_data.csv --output out.csv` (needs Python and pandas). It reads in chunks, guesses the separator and text encoding (override with `--sep` and `--encoding`), and writes a results report next to the output (`_report.txt` and `_report.json`) listing what was converted, what came out empty, every lookup value the rule had never seen with its row count, and skipped variables. The report may contain participant values, so keep it private. A test requires the script's output to match the app's, cell for cell. New route `GET /api/download/{study}/script` (listed in `ACCESS.md`). See `docs/script-export.md`.
