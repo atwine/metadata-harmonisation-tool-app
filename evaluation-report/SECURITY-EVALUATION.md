@@ -19,7 +19,7 @@ study data.
 | Python libraries | clean (pip-audit) |
 | JavaScript libraries | 22 problems (1 critical, 16 high); a non-breaking update leaves 4 |
 | Code-level review | 4 smaller issues |
-| Launch readiness | not ready: the access tests fail (details in `LAUNCH-CHECK.md`) |
+| Launch readiness | not ready at the time: the access tests failed (fixed in 0.8.12 to 0.8.14) |
 
 ## Access findings
 
@@ -76,8 +76,10 @@ Python (`backend/requirements.txt`): no known holes.
 
 ## Launch readiness
 
-`LAUNCH-CHECK.md` holds the full 20-item check. It marks the tool not ready
-for users because the access tests fail, and lists owner questions on
-backups, an incident plan, data agreements for the studies, whether study
-text may go to cloud AI providers, and retention. Its item A2 and question 8
-came from the scratch copy it ran on; a note at its end explains.
+The 20-item launch check run on 2026-10-07 marked the tool not ready for
+users because the access tests failed. Those gaps were fixed in 0.8.12 to
+0.8.14 and the access tests now pass. The check also raised owner questions
+on backups, an incident plan, data agreements for the studies, whether study
+text may go to cloud AI providers, and retention. The report itself was
+removed from the repository on 2026-12-07 because it described the state
+before the fixes.
