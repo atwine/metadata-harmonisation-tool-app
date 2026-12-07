@@ -61,26 +61,27 @@ class MappingRecord(BaseModel):
 class ProviderSlot(BaseModel):
     """A single provider+model configuration for one role (chat or embedding)."""
     provider: Literal["ollama", "vllm", "openai", "anthropic", "azure_openai"]
-    model: str
-    api_key: Optional[str] = None
-    base_url: Optional[str] = None
-    azure_api_version: Optional[str] = None
-    azure_deployment: Optional[str] = None
+    model: str = Field(max_length=300)
+    api_key: Optional[str] = Field(None, max_length=500)
+    base_url: Optional[str] = Field(None, max_length=2000)
+    azure_api_version: Optional[str] = Field(None, max_length=50)
+    azure_deployment: Optional[str] = Field(None, max_length=300)
 
 
 class AIConfig(BaseModel):
     chat: ProviderSlot
     embedding: Optional[ProviderSlot] = None
-    request_timeout: int = 30
+    request_timeout: int = Field(30, ge=1, le=3600)
 
 
 # ─── Request models ───────────────────────────────────────────────────────────
 
 class InitialiseRequest(BaseModel):
     ai_config: AIConfig
-    init_prompt: str = (
+    init_prompt: str = Field(
         "As an AI, you're given the task of translating short variable names "
-        "from a public health study into the most likely full variable name."
+        "from a public health study into the most likely full variable name.",
+        max_length=2000,
     )
     force_rerun: bool = False
 
@@ -103,15 +104,15 @@ class MappingUpdateRequest(BaseModel):
 
 
 class TransformationPreviewRequest(BaseModel):
-    example_data: list[str]
+    example_data: list[str] = Field(max_length=5000)
     transformation_type: Literal["Direct", "Categorical"]
-    transformation_instructions: str
+    transformation_instructions: str = Field(max_length=10_000)
     source_dtype: str = "float"
     target_dtype: str = "float"
 
 
 class ValidateExpressionRequest(BaseModel):
-    expression: str
+    expression: str = Field(max_length=500)
 
 
 class TransformedDataRequest(BaseModel):

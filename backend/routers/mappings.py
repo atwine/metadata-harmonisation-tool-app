@@ -41,6 +41,9 @@ from storage.files import sanitise_study_name
 
 router = APIRouter()
 
+# A preview is for looking at: one very long result per row would make a huge reply.
+MAX_PREVIEW_CHARS = 1000
+
 MARKING_OPTIONS = [
     "To do",
     "Successfully mapped",
@@ -298,7 +301,11 @@ async def save_mapping(
     _ensure_initialised(study_name)
 
     prev_row = db.get_mapping(study_name, variable_name)
-    previous = _row_to_record(prev_row).model_dump() if prev_row is not None else None
+    if prev_row is None:
+        # Every variable of the study got a row in _ensure_initialised, so no row means
+        # the name in the address is not one of this study's variables.
+        raise HTTPException(404, f"Variable '{variable_name}' not found")
+    previous = _row_to_record(prev_row).model_dump()
 
     # AfPO results are only recomputed when the frontend actually re-ran the
     # lookup in this request. If the field is omitted (e.g. the user reopened
@@ -420,7 +427,7 @@ async def preview_transformation(body: TransformationPreviewRequest):
                 else:
                     preview.append(
                         TransformationPreviewItem(
-                            original=str(val), transformed=str(result)
+                            original=str(val), transformed=str(result)[:MAX_PREVIEW_CHARS]
                         )
                     )
             except Exception:

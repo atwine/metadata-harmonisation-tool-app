@@ -11,6 +11,7 @@ from storage import db
 from storage.files import (
     get_study_status,
     list_studies,
+    read_capped,
     read_csv_robust,
     sanitise_study_name,
     validate_pdf_magic,
@@ -33,8 +34,8 @@ async def upload_study(
         raise HTTPException(400, str(e))
 
     # Variables CSV
-    vars_content = await variables_file.read()
-    if len(vars_content) > 10 * 1024 * 1024:
+    vars_content = await read_capped(variables_file, 10 * 1024 * 1024)
+    if vars_content is None:
         raise HTTPException(400, "Variables file exceeds 10 MB limit")
     try:
         text = vars_content.decode("utf-8")
@@ -59,15 +60,15 @@ async def upload_study(
     has_pdf = False
 
     if example_data_file and example_data_file.filename:
-        ex_content = await example_data_file.read()
-        if len(ex_content) > 100 * 1024 * 1024:
+        ex_content = await read_capped(example_data_file, 100 * 1024 * 1024)
+        if ex_content is None:
             raise HTTPException(400, "Example data file exceeds 100 MB limit")
         (study_dir / "example_data.csv").write_bytes(ex_content)
         has_example = True
 
     if context_pdf and context_pdf.filename:
-        pdf_content = await context_pdf.read()
-        if len(pdf_content) > 50 * 1024 * 1024:
+        pdf_content = await read_capped(context_pdf, 50 * 1024 * 1024)
+        if pdf_content is None:
             raise HTTPException(400, "PDF exceeds 50 MB limit")
         if not validate_pdf_magic(pdf_content):
             raise HTTPException(400, "Uploaded file is not a valid PDF (bad magic bytes)")
@@ -121,19 +122,13 @@ async def delete_study(study_name: str):
     except ValueError as e:
         raise HTTPException(400, str(e))
 
-    allowed_input   = str(Path("input").resolve())
-    allowed_results = str(Path("results").resolve())
-
-    study_dir = (Path("input") / safe_name).resolve()
-    if not str(study_dir).startswith(allowed_input):
-        raise HTTPException(400, "Invalid study name")
-
-    if study_dir.exists():
+    # sanitise_study_name has already checked the name stays inside input/.
+    # A link is removed as a link, never followed into the folder it points at.
+    study_dir = Path("input") / safe_name
+    if study_dir.is_symlink():
+        study_dir.unlink()
+    elif study_dir.exists():
         shutil.rmtree(study_dir)
-
-    results_file = (Path("results") / f"{safe_name}.csv").resolve()
-    if str(results_file).startswith(allowed_results) and results_file.exists():
-        results_file.unlink()
 
     db.delete_study_data(safe_name)
 

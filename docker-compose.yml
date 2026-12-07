@@ -1,6 +1,8 @@
 services:
   ollama:
-    image: ollama/ollama:latest
+    # Pinned to an exact version and checksum so every install runs the same Ollama.
+    # To update: pull the new version, test Initialise, then change both compose files.
+    image: ollama/ollama:0.40.21@sha256:8079c3b9ed3c128e1eb2f5f59157f5ad895b7050eb8a9fcd4c06f496b282c3fd
     entrypoint: ["/bin/sh", "/entrypoint.sh"]
     environment:
       OLLAMA_DEFAULT_CHAT_MODEL: llama3.2:3b

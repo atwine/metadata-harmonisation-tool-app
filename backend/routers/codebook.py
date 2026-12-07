@@ -6,7 +6,7 @@ import pandas as pd
 from fastapi import APIRouter, File, HTTPException, UploadFile
 
 from models.schemas import CodebookUploadResponse, CodebookVariable
-from storage.files import read_csv_robust
+from storage.files import read_capped, read_csv_robust
 from core.errors import CSV_UNREADABLE, log_failure, server_error
 from core.validation import validate_codebook_df
 
@@ -18,9 +18,8 @@ _CSV_PATH  = Path("input/target_variables.csv")
 
 @router.post("/upload", response_model=CodebookUploadResponse)
 async def upload_codebook(file: UploadFile = File(...)):
-    content = await file.read()
-
-    if len(content) > 10 * 1024 * 1024:
+    content = await read_capped(file, 10 * 1024 * 1024)
+    if content is None:
         raise HTTPException(400, "File exceeds 10 MB limit")
 
     try:

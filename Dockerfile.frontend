@@ -15,10 +15,14 @@ COPY components.json tsconfig.json vite.config.ts wrangler.jsonc ./
 
 EXPOSE 8080
 
+# Inside a container the server must answer on the container's own network card, or
+# the published port reaches nothing. docker-compose publishes it on 127.0.0.1 only.
+ENV MHT_FRONTEND_HOST=0.0.0.0
+
 # Dev server, not a production build: this app is TanStack Start + the
 # Cloudflare Workers vite plugin, so `npm run build` produces a Workers
 # bundle, not a plain static/Node artifact `vite preview` can serve. For a
 # local single-user/single-org tool, the dev server is an acceptable target.
-# The shared vite config (@lovable.dev/vite-tanstack-config) already binds
-# host "::" (all interfaces) and port 8080 by default — no CLI flags needed.
+# Port 8080 comes from the shared vite config (@lovable.dev/vite-tanstack-config);
+# the host comes from MHT_FRONTEND_HOST above (see vite.config.ts).
 CMD ["npm", "run", "dev"]

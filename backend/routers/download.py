@@ -11,7 +11,7 @@ from core.script_export import NoMappedVariables, generate_script
 from core.transform_engine import apply_transformations
 from models.schemas import TransformedDataRequest
 from storage import db
-from storage.files import list_studies, sanitise_study_name
+from storage.files import list_studies, neutralise_formulas, sanitise_study_name
 
 router = APIRouter()
 
@@ -43,7 +43,7 @@ async def download_mapping_csv(study_name: str):
     extra = df.drop(columns=core_present).dropna(axis=1, how="all")
     df = pd.concat([df[core_present], extra], axis=1)
 
-    csv_bytes = df.to_csv(index=False).encode("utf-8")
+    csv_bytes = neutralise_formulas(df).to_csv(index=False).encode("utf-8")
     return StreamingResponse(
         io.BytesIO(csv_bytes),
         media_type="text/csv",

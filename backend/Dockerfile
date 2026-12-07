@@ -9,7 +9,8 @@ RUN apt-get update \
     && rm -rf /var/lib/apt/lists/*
 
 COPY backend/requirements.txt .
-RUN pip install --no-cache-dir -r requirements.txt
+# --require-hashes: pip refuses any file whose checksum is not the one in requirements.txt.
+RUN pip install --no-cache-dir --require-hashes -r requirements.txt
 
 COPY backend/ ./backend/
 COPY data/ ./data/

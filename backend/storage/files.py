@@ -2,11 +2,9 @@ from __future__ import annotations
 import io
 import os
 import re
-import shutil
 from pathlib import Path
 
-
-ALLOWED_DELETION_ROOTS = ["input", "results", "logs", "preprocess"]
+from fastapi import UploadFile
 
 
 def list_studies() -> list[str]:
@@ -26,34 +24,28 @@ def sanitise_study_name(raw: str) -> str:
     clean = re.sub(r"\s+", "_", clean)
     if not clean:
         raise ValueError("Study title is empty after sanitisation")
-    resolved = (Path("input") / clean).resolve()
-    if not str(resolved).startswith(str(Path("input").resolve())):
+    root = Path("input").resolve()
+    resolved = (root / clean).resolve()
+    if resolved == root or not resolved.is_relative_to(root):
         raise ValueError("Invalid study name (path traversal detected)")
     return clean
 
 
+async def read_capped(upload: UploadFile, max_bytes: int) -> bytes | None:
+    """The upload's bytes, or None once it is larger than max_bytes.
+    Reads in pieces so an oversized file is never held in memory whole."""
+    pieces: list[bytes] = []
+    total = 0
+    while piece := await upload.read(1024 * 1024):
+        total += len(piece)
+        if total > max_bytes:
+            return None
+        pieces.append(piece)
+    return b"".join(pieces)
+
+
 def validate_pdf_magic(content: bytes) -> bool:
     return content[:4] == b"%PDF"
-
-
-def safe_delete_dir(path: Path) -> bool:
-    resolved = path.resolve()
-    for root in ALLOWED_DELETION_ROOTS:
-        allowed = Path(root).resolve()
-        if str(resolved).startswith(str(allowed)) and resolved.exists() and resolved.is_dir():
-            shutil.rmtree(resolved)
-            return True
-    return False
-
-
-def safe_delete_file(path: Path) -> bool:
-    resolved = path.resolve()
-    for root in ALLOWED_DELETION_ROOTS:
-        allowed = Path(root).resolve()
-        if str(resolved).startswith(str(allowed)) and resolved.exists() and resolved.is_file():
-            resolved.unlink()
-            return True
-    return False
 
 
 def get_study_status(study_name: str) -> str:
@@ -77,6 +69,37 @@ def get_study_status(study_name: str) -> str:
     if todo_count == 0:
         return "complete"
     return "mapping"
+
+
+_FORMULA_STARTS = ("=", "+", "-", "@", chr(9), chr(13))  # 9 is a tab, 13 a carriage return
+
+
+def _is_number(text: str) -> bool:
+    try:
+        float(text)
+        return True
+    except ValueError:
+        return False
+
+
+def neutralise_formulas(df):
+    """A copy of df where text that a spreadsheet would run as a formula starts with a
+    single quote instead, which Excel and LibreOffice show as plain text. Numbers such
+    as -5 are left alone. Used for the mapping files only: participant data files are
+    never changed (owner decision, 2026-12-07)."""
+    def fix(value):
+        if isinstance(value, str) and value.startswith(_FORMULA_STARTS) and not _is_number(value):
+            return "'" + value
+        return value
+
+    import pandas as pd
+
+    df = df.copy()
+    for col in df.columns:
+        # Not "dtype == object": pandas 3 gives text columns their own type.
+        if not pd.api.types.is_numeric_dtype(df[col]):
+            df[col] = df[col].map(fix)
+    return df
 
 
 def read_csv_robust(content: str):

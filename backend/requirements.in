@@ -1,0 +1,16 @@
+# The libraries the backend asks for by name. requirements.txt is the exact,
+# checksummed list generated from this file (see the note at its top).
+fastapi
+uvicorn[standard]
+pandas
+numpy
+scipy
+pdfminer.six
+python-dotenv
+openai
+anthropic
+ollama
+httpx
+clevercsv
+python-multipart
+rapidfuzz

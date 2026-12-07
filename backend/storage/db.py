@@ -263,12 +263,12 @@ def all_mappings_for_export(study: str) -> list[dict[str, Any]]:
 
 
 def delete_study_data(study: str) -> None:
-    """Removes every row for this study — mappings, audit log, AfPO gaps.
-    Mirrors deleting the old results/{study}.csv and its audit/gap entries."""
+    """Removes this study's mappings, audit log and unsent AfPO gaps.
+    Gaps already submitted to GitHub stay, for the reason given in clear_all()."""
     with get_connection() as conn:
         conn.execute("DELETE FROM mappings WHERE study = ?", (study,))
         conn.execute("DELETE FROM audit_log WHERE study = ?", (study,))
-        conn.execute("DELETE FROM afpo_gaps WHERE study = ?", (study,))
+        conn.execute("DELETE FROM afpo_gaps WHERE study = ? AND submitted_to_github = 0", (study,))
 
 
 # ── Audit log ────────────────────────────────────────────────────────────────

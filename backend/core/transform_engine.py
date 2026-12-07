@@ -15,6 +15,7 @@ import pandas as pd
 from core.transformation_utils import direct_convert, categorical_convert
 from core.errors import log_failure
 from storage import db
+from storage.files import neutralise_formulas
 
 
 def apply_transformations(studies: list[str]) -> tuple[bytes, list[dict]]:
@@ -176,7 +177,7 @@ def _transform_study(study: str) -> dict:
     files = {
         "original_data.csv": source_df.to_csv(index=False),
         f"{study}_transformed.csv": transformed_df.to_csv(index=False),
-        "mapping_summary.csv": mapping_df[summary_cols].to_csv(index=False),
+        "mapping_summary.csv": neutralise_formulas(mapping_df[summary_cols]).to_csv(index=False),
         "validation_report.txt": "\n".join(validation_lines),
         "summary.txt": "\n".join(summary_lines),
     }

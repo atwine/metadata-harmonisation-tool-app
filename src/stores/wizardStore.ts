@@ -14,7 +14,7 @@ interface WizardState {
 }
 
 export const useWizardStore = create<WizardState>((set) => ({
-  currentStudy: "cohort_2019",
+  currentStudy: null,
   setCurrentStudy: (s) => set({ currentStudy: s }),
   relationalModeEnabled: true,
   toggleRelationalMode: () => set((st) => ({ relationalModeEnabled: !st.relationalModeEnabled })),

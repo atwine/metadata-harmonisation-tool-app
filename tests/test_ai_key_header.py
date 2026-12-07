@@ -32,7 +32,7 @@ def seen(monkeypatch):
     captured = {}
 
     class FakeOpenAI:
-        def __init__(self, api_key, base_url):
+        def __init__(self, api_key, base_url, **_):
             captured["api_key"] = api_key
             self.models = SimpleNamespace(list=lambda: SimpleNamespace(data=[SimpleNamespace(id="m1")]))
 

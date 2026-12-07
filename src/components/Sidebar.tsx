@@ -1,6 +1,7 @@
 import { Link, useLocation } from "@tanstack/react-router";
 import { useEffect, useRef, useState } from "react";
 import {
+  AlertTriangle,
   Home,
   FileSpreadsheet,
   FolderOpen,
@@ -77,6 +78,9 @@ function showsApiKey(provider: AIProviderId) {
 function apiKeyRequired(provider: AIProviderId) {
   return provider === "openai" || provider === "anthropic" || provider === "azure_openai";
 }
+function sendsDataToACompany(provider: AIProviderId) {
+  return provider === "openai" || provider === "anthropic" || provider === "azure_openai";
+}
 function needsBaseUrl(provider: AIProviderId) {
   return provider === "ollama" || provider === "vllm" || provider === "azure_openai";
 }
@@ -143,6 +147,16 @@ function ProviderSlotEditor({
           </option>
         ))}
       </select>
+      {sendsDataToACompany(slot.provider) && (
+        <p role="note" className="mt-1.5 flex items-start gap-2 text-sm text-accent">
+          <AlertTriangle className="size-4 shrink-0 mt-0.5" />
+          <span>
+            {PROVIDER_LABELS[slot.provider]} is an online service. Variable names, descriptions and
+            excerpts of your context document will be sent to it and leave this computer. Choose
+            Ollama to keep everything local.
+          </span>
+        </p>
+      )}
 
       {needsBaseUrl(slot.provider) && (
         <div className="mt-2">
