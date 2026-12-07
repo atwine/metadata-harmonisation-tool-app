@@ -14,7 +14,7 @@ The backend is a FastAPI app. These are its main routes.
 | POST | `/api/mappings/preview-transformation` | Test a transformation expression |
 | GET | `/api/ai-config/providers` | List supported AI providers + capabilities |
 | POST | `/api/ai-config/test` | Test chat + embedding connection (independently) |
-| GET | `/api/ai-config/models` | Live model listing for Ollama / vLLM |
+| POST | `/api/ai-config/models` | Live model listing for Ollama / vLLM |
 | POST | `/api/afpo/lookup` | Look up population/ethnicity values against AfPO |
 | GET | `/api/afpo/check-github` | Live-check GitHub for an existing term-request issue (cached 24h; `?force=true` bypasses the cache) |
 | POST | `/api/afpo/gaps/submitted` | Mark an AfPO gap as submitted to GitHub |

@@ -92,7 +92,9 @@ def test_connection(config: AIConfig):
     )
 
 
-@router.get("/models", response_model=OllamaModelsResponse)
+# POST, not GET: the app refuses POST from other websites, so a page elsewhere cannot make
+# the app wait on an address of its choosing.
+@router.post("/models", response_model=OllamaModelsResponse)
 def list_models(
     provider: str = Query(...),
     base_url: str = Query(""),

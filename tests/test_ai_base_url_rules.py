@@ -84,7 +84,7 @@ def test_model_list_does_not_call_a_refused_address(app_client, monkeypatch, pro
     made = []
     monkeypatch.setattr(openai, "OpenAI", lambda **kw: made.append(kw))
     monkeypatch.setattr(ollama, "Client", lambda **kw: made.append(kw))
-    r = app_client.get(
+    r = app_client.post(
         "/api/ai-config/models", params={"provider": provider, "base_url": "http://169.254.169.254"}
     )
     assert r.status_code == 200 and r.json()["models"] == []

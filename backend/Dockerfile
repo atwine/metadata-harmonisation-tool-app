@@ -32,4 +32,4 @@ EXPOSE 8000
 # nosemgrep: dockerfile.security.missing-user-entrypoint.missing-user-entrypoint
 ENTRYPOINT ["/usr/local/bin/backend-entrypoint.sh"]
 # nosemgrep: dockerfile.security.missing-user.missing-user
-CMD ["python", "-m", "uvicorn", "main:app", "--app-dir", "backend", "--host", "0.0.0.0", "--port", "8000"]
+CMD ["python", "-m", "uvicorn", "main:app", "--app-dir", "backend", "--host", "0.0.0.0", "--port", "8000", "--ws", "none"]

@@ -44,16 +44,16 @@ PARAMS = {"provider": "vllm", "base_url": "http://vllm.example:8000"}
 
 
 def test_key_in_header_reaches_the_provider(client, seen):
-    r = client.get("/api/ai-config/models", params=PARAMS, headers={"X-Api-Key": KEY})
+    r = client.post("/api/ai-config/models", params=PARAMS, headers={"X-Api-Key": KEY})
     assert r.json() == {"models": ["m1"]}
     assert seen["api_key"] == KEY
 
 
 def test_key_in_url_is_ignored(client, seen):
-    client.get("/api/ai-config/models", params={**PARAMS, "api_key": KEY})
+    client.post("/api/ai-config/models", params={**PARAMS, "api_key": KEY})
     assert seen["api_key"] == "not-needed"
 
 
 def test_no_key_still_works(client, seen):
-    assert client.get("/api/ai-config/models", params=PARAMS).json() == {"models": ["m1"]}
+    assert client.post("/api/ai-config/models", params=PARAMS).json() == {"models": ["m1"]}
     assert seen["api_key"] == "not-needed"

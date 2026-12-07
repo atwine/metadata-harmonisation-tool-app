@@ -31,7 +31,7 @@ def seconds_for_another_page_while_waiting(app_client, start_slow_call) -> float
 def test_listing_models_does_not_hold_up_other_requests(app_client, monkeypatch):
     monkeypatch.setattr(ai_config, "ollama_client", lambda base_url: SlowServer())
     took = seconds_for_another_page_while_waiting(
-        app_client, lambda: app_client.get("/api/ai-config/models?provider=ollama")
+        app_client, lambda: app_client.post("/api/ai-config/models?provider=ollama")
     )
     assert took < 0.8
 
