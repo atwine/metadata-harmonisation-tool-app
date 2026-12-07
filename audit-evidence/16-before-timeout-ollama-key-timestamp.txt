@@ -1,0 +1,25 @@
+initialised_study = 'ST'
+
+    def test_audit_time_has_one_timezone_ending(app_client, initialised_study):
+        body = {"codebook_var": "age", "marked": "Successfully mapped"}
+        assert app_client.put("/api/mappings/ST/variable/age", json=body).status_code == 200
+        stamp = app_client.get("/api/mappings/ST/audit").json()["records"][0]["timestamp"]
+>       assert not stamp.endswith("+00:00Z")
+E       AssertionError: assert not True
+E        +  where True = <built-in method endswith of str object at 0x000002B560315980>('+00:00Z')
+E        +    where <built-in method endswith of str object at 0x000002B560315980> = '2026-12-07T13:52:43.572057+00:00Z'.endswith
+
+C:\Users\ic\OneDrive\Desktop\instruction-follower\.claude\worktrees\wonderful-nash-816ee5\tests\test_ai_timeout_and_ollama_key.py:69: AssertionError
+=========================== short test summary info ===========================
+FAILED tests/test_ai_timeout_and_ollama_key.py::test_the_timeout_setting_reaches_the_ai_client[AIProvider.OLLAMA-extra0]
+FAILED tests/test_ai_timeout_and_ollama_key.py::test_the_timeout_setting_reaches_the_ai_client[AIProvider.VLLM-extra1]
+FAILED tests/test_ai_timeout_and_ollama_key.py::test_the_timeout_setting_reaches_the_ai_client[AIProvider.OPENAI-extra2]
+FAILED tests/test_ai_timeout_and_ollama_key.py::test_the_timeout_setting_reaches_the_ai_client[AIProvider.ANTHROPIC-extra3]
+FAILED tests/test_ai_timeout_and_ollama_key.py::test_the_timeout_setting_reaches_the_ai_client[AIProvider.AZURE_OPENAI-extra4]
+FAILED tests/test_ai_timeout_and_ollama_key.py::test_the_library_does_not_retry_on_top_of_the_apps_own_retries[AIProvider.VLLM]
+FAILED tests/test_ai_timeout_and_ollama_key.py::test_the_library_does_not_retry_on_top_of_the_apps_own_retries[AIProvider.OPENAI]
+FAILED tests/test_ai_timeout_and_ollama_key.py::test_the_library_does_not_retry_on_top_of_the_apps_own_retries[AIProvider.ANTHROPIC]
+FAILED tests/test_ai_timeout_and_ollama_key.py::test_listing_models_has_a_time_limit_too
+FAILED tests/test_ai_timeout_and_ollama_key.py::test_an_ollama_key_in_the_environment_is_not_sent_to_a_named_address
+FAILED tests/test_ai_timeout_and_ollama_key.py::test_audit_time_has_one_timezone_ending
+11 failed in 7.00s

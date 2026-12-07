@@ -120,19 +120,34 @@ def normalise_openai_compat_base_url(base_url: str) -> str:
 # The address is checked once, before the first call. A server that answers "go to this
 # other address instead" (a redirect) would skip that check, so redirects are not followed.
 
-def ollama_client(base_url: str):
+# Seconds to wait for an AI server when the caller has no Timeout setting (listing models).
+DEFAULT_TIMEOUT = 30
+
+
+def ollama_client(base_url: str, timeout: float = DEFAULT_TIMEOUT):
     import ollama
-    return ollama.Client(host=validate_base_url(base_url), follow_redirects=False)
+    client = ollama.Client(host=validate_base_url(base_url), follow_redirects=False, timeout=timeout)
+    # The library attaches OLLAMA_API_KEY from this computer's environment to every request.
+    # The address here can come from a request, so that key must not travel with it.
+    client._client.headers.pop("authorization", None)
+    return client
 
 
-def openai_compat_client(base_url: str, api_key: str | None):
+def openai_compat_client(base_url: str, api_key: str | None, timeout: float = DEFAULT_TIMEOUT):
     """For vLLM, which does not require a key unless launched with --api-key."""
     import openai
     return openai.OpenAI(
         api_key=api_key or "not-needed",
         base_url=normalise_openai_compat_base_url(base_url),
         http_client=openai.DefaultHttpxClient(follow_redirects=False),
+        **_time_limit(timeout),
     )
+
+
+def _time_limit(timeout: float) -> dict:
+    """The app retries a failed call itself (AIProviderWrapper._retry), so the library must
+    not retry as well: that would turn a 5 second Timeout into 15 seconds per attempt."""
+    return {"timeout": timeout, "max_retries": 0}
 
 
 class ModelConfig:
@@ -171,26 +186,26 @@ class ModelConfig:
 
     def get_client(self):
         if self.provider == AIProvider.OLLAMA:
-            client = ollama_client(self.base_url)
+            client = ollama_client(self.base_url, self.request_timeout)
             client.list()  # liveness check — raises if Ollama not running
             return client
 
         elif self.provider == AIProvider.VLLM:
-            return openai_compat_client(self.base_url or "", self.api_key)
+            return openai_compat_client(self.base_url or "", self.api_key, self.request_timeout)
 
         elif self.provider == AIProvider.OPENAI:
             import openai
             if not re.match(r"^sk-[A-Za-z0-9_-]{20,}$", self.api_key or ""):
                 raise ConfigError("Invalid OpenAI API key format")
             # No base_url on purpose: an OpenAI key is only ever sent to OpenAI.
-            return openai.OpenAI(api_key=self.api_key)
+            return openai.OpenAI(api_key=self.api_key, **_time_limit(self.request_timeout))
 
         elif self.provider == AIProvider.ANTHROPIC:
             import anthropic
             if not re.match(r"^sk-ant-[A-Za-z0-9_-]{20,}$", self.api_key or ""):
                 raise ConfigError("Invalid Anthropic API key format")
             # No base_url on purpose: an Anthropic key is only ever sent to Anthropic.
-            return anthropic.Anthropic(api_key=self.api_key)
+            return anthropic.Anthropic(api_key=self.api_key, **_time_limit(self.request_timeout))
 
         elif self.provider == AIProvider.AZURE_OPENAI:
             import openai
@@ -202,6 +217,7 @@ class ModelConfig:
                 azure_endpoint=validate_base_url(self.base_url or ""),
                 api_version=self.azure_api_version or "2024-02-01",
                 http_client=openai.DefaultHttpxClient(follow_redirects=False),
+                **_time_limit(self.request_timeout),
             )
 
         raise ConfigError(f"Unknown provider: {self.provider}")

@@ -360,7 +360,7 @@ def _write_audit(
     t_hash  = hashlib.sha256(t_instr.encode()).hexdigest() if t_instr else None
 
     db.append_audit({
-        "timestamp": datetime.datetime.now(datetime.timezone.utc).isoformat() + "Z",
+        "timestamp": datetime.datetime.now(datetime.timezone.utc).isoformat(),
         "study":     study_name,
         "study_var": variable_name,
         "operator":  body.operator_name,
