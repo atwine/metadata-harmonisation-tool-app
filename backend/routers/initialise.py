@@ -1,9 +1,10 @@
 import asyncio
 import json
 import shutil
+import threading
 from pathlib import Path
 
-from fastapi import APIRouter
+from fastapi import APIRouter, HTTPException
 from fastapi.responses import StreamingResponse
 
 from core.errors import ai_error_message, log_failure, server_error
@@ -13,73 +14,109 @@ from storage.files import list_studies
 
 router = APIRouter()
 
+# Initialise rewrites the files in input/ for every study, so only one run at a time.
+_RUN_LOCK = threading.Lock()
+
 
 # ── SSE streaming endpoint ────────────────────────────────────────────────────
 
+ALREADY_RUNNING = "The recommendation engine is already running. Wait for it to finish."
+
+
+def emit(step: str, status: str, message: str) -> str:
+    return f"data: {json.dumps({'step': step, 'status': status, 'message': message})}\n\n"
+
+
 @router.post("/run")
 async def run_initialise(body: InitialiseRequest):
-    async def event_stream():
-        def emit(step: str, status: str, message: str) -> str:
-            return f"data: {json.dumps({'step': step, 'status': status, 'message': message})}\n\n"
-
-        # Phase 1 — PDF conversion (no AI required)
-        yield emit("pdf_conversion", "running", "Converting PDFs to text...")
-        try:
-            await asyncio.to_thread(_run_pdf_conversion)
-            yield emit("pdf_conversion", "done", "PDFs converted.")
-        except Exception as e:
-            log_failure("initialise/pdf_conversion", e)
-            yield emit("pdf_conversion", "error", "PDF conversion failed. The study will continue without its context document.")
-            # Non-fatal — continue
-
-        # Phase 2 — Description generation
-        yield emit("descriptions", "running", "Generating variable descriptions...")
-        try:
-            await asyncio.to_thread(
-                _run_descriptions, body.ai_config, body.init_prompt, body.force_rerun
-            )
-            yield emit("descriptions", "done", "Descriptions generated.")
-        except Exception as e:
-            log_failure("initialise/descriptions", e)
-            yield emit("descriptions", "error", f"Description generation failed. {ai_error_message(e)}")
-            return  # Fatal — embeddings depend on descriptions
-
-        # Phase 3 — Embeddings
-        yield emit("embeddings", "running", "Generating embeddings...")
-        try:
-            await asyncio.to_thread(_run_embeddings, body.ai_config, body.force_rerun)
-            yield emit("embeddings", "done", "Embeddings complete.")
-        except Exception as e:
-            log_failure("initialise/embeddings", e)
-            yield emit("embeddings", "error", f"Embedding failed. {ai_error_message(e)}")
-            return
-
-        # Phase 4 — Semantic recommendations
-        yield emit("recommendations", "running", "Building semantic recommendations...")
-        try:
-            await asyncio.to_thread(_run_recommendations, body.force_rerun)
-            yield emit("recommendations", "done", "Recommendations ready.")
-        except Exception as e:
-            log_failure("initialise/recommendations", e)
-            yield emit("recommendations", "error", "Recommendation generation failed. Check the server log for details.")
-            return
-
-        # Phase 5 — PID / Date recommendations
-        yield emit("pid_date", "running", "Generating PID/Date recommendations...")
-        try:
-            await asyncio.to_thread(_run_pid_date, body.ai_config, body.force_rerun)
-            yield emit("pid_date", "done", "PID/Date recommendations ready.")
-        except Exception as e:
-            log_failure("initialise/pid_date", e)
-            yield emit("pid_date", "error", "PID/Date recommendation failed. Check the AI connection and the server log.")
-            return
-
-        yield emit("complete", "done", "Recommendation engine finished.")
-
-    return StreamingResponse(event_stream(), media_type="text/event-stream")
+    if _RUN_LOCK.locked():
+        raise HTTPException(409, ALREADY_RUNNING)
+    return StreamingResponse(locked_event_stream(body), media_type="text/event-stream")
 
 
-# ── Thread-safe wrappers (called via asyncio.to_thread) ──────────────────────
+async def locked_event_stream(body: InitialiseRequest):
+    """The Initialise events, with the lock held from the first step until the work has
+    really stopped. Closing the browser tab ends the stream, but a step that is already
+    running in a worker thread cannot be stopped and carries on writing files, so the
+    lock is handed to that step and released when it finishes."""
+    if not _RUN_LOCK.acquire(blocking=False):
+        yield emit("complete", "error", ALREADY_RUNNING)
+        return
+    step_in_progress = None
+
+    async def in_thread(fn, *args):
+        nonlocal step_in_progress
+        step_in_progress = asyncio.get_running_loop().run_in_executor(None, fn, *args)
+        # shield: a cancelled stream must not mark the still-running step as finished.
+        return await asyncio.shield(step_in_progress)
+
+    try:
+        async for event in _run_phases(body, in_thread):
+            yield event
+    finally:
+        if step_in_progress is not None and not step_in_progress.done():
+            step_in_progress.add_done_callback(lambda _: _RUN_LOCK.release())
+        else:
+            _RUN_LOCK.release()
+
+
+async def _run_phases(body: InitialiseRequest, in_thread):
+    # Phase 1 — PDF conversion (no AI required)
+    yield emit("pdf_conversion", "running", "Converting PDFs to text...")
+    try:
+        await in_thread(_run_pdf_conversion)
+        yield emit("pdf_conversion", "done", "PDFs converted.")
+    except Exception as e:
+        log_failure("initialise/pdf_conversion", e)
+        yield emit("pdf_conversion", "error", "PDF conversion failed. The study will continue without its context document.")
+        # Non-fatal — continue
+
+    # Phase 2 — Description generation
+    yield emit("descriptions", "running", "Generating variable descriptions...")
+    try:
+        await in_thread(
+            _run_descriptions, body.ai_config, body.init_prompt, body.force_rerun
+        )
+        yield emit("descriptions", "done", "Descriptions generated.")
+    except Exception as e:
+        log_failure("initialise/descriptions", e)
+        yield emit("descriptions", "error", f"Description generation failed. {ai_error_message(e)}")
+        return  # Fatal — embeddings depend on descriptions
+
+    # Phase 3 — Embeddings
+    yield emit("embeddings", "running", "Generating embeddings...")
+    try:
+        await in_thread(_run_embeddings, body.ai_config, body.force_rerun)
+        yield emit("embeddings", "done", "Embeddings complete.")
+    except Exception as e:
+        log_failure("initialise/embeddings", e)
+        yield emit("embeddings", "error", f"Embedding failed. {ai_error_message(e)}")
+        return
+
+    # Phase 4 — Semantic recommendations
+    yield emit("recommendations", "running", "Building semantic recommendations...")
+    try:
+        await in_thread(_run_recommendations, body.force_rerun)
+        yield emit("recommendations", "done", "Recommendations ready.")
+    except Exception as e:
+        log_failure("initialise/recommendations", e)
+        yield emit("recommendations", "error", "Recommendation generation failed. Check the server log for details.")
+        return
+
+    # Phase 5 — PID / Date recommendations
+    yield emit("pid_date", "running", "Generating PID/Date recommendations...")
+    try:
+        await in_thread(_run_pid_date, body.ai_config, body.force_rerun)
+        yield emit("pid_date", "done", "PID/Date recommendations ready.")
+    except Exception as e:
+        log_failure("initialise/pid_date", e)
+        yield emit("pid_date", "error", "PID/Date recommendation failed. Check the AI connection and the server log.")
+        return
+
+    yield emit("complete", "done", "Recommendation engine finished.")
+
+
+# ── Thread-safe wrappers (run in a worker thread by in_thread) ──────────────────────
 
 def _run_pdf_conversion():
     from core.recommendations import convert_pdf_to_txt

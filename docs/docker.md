@@ -1,8 +1,10 @@
 # Running via Docker Compose
 
 This is the packaged way to run the app for a non-technical end user, without installing
-Python, Node, or Ollama separately. Everything runs locally — no data leaves the machine,
-and no shared/hosted AI backend is used.
+Python, Node, or Ollama separately. Everything runs locally and, with the bundled Ollama,
+no data leaves the machine. Only if you choose an online AI provider (OpenAI, Anthropic or
+Azure OpenAI) in AI Configuration are variable names, descriptions and excerpts of your
+context document sent to that company; the app warns you when you pick one.
 
 ## Requirements
 

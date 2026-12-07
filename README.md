@@ -10,7 +10,7 @@ See [CHANGELOG.md](CHANGELOG.md) for release notes.
 
 You upload a target codebook (the standard list of variables you want) and one or more study datasets. An AI model describes each study variable in plain words and suggests the best codebook match. You review each suggestion, approve or change it, and download the result.
 
-Everything runs on your own computer. Your data never leaves the machine.
+Everything runs on your own computer. With the built-in local AI (Ollama), your data never leaves the machine. If you choose an online AI provider (OpenAI, Anthropic or Azure OpenAI) in AI Configuration, variable names, descriptions and excerpts of your context document are sent to that company; the app warns you when you pick one.
 
 **The five steps in the app:**
 1. **Upload Codebook** — the target variable list (CSV)

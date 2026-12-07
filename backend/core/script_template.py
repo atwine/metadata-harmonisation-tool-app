@@ -78,7 +78,7 @@ _CONFIG_JSON = "\n".join((
 # ---- conversion rules (copied from backend/core/transformation_utils.py) ----
 
 class ResultTooLong(ValueError):
-    """A rule produced a result longer than MAX_RESULT_CHARS. Script only: the app has no such limit."""
+    """A rule produced a result longer than MAX_RESULT_CHARS. The app refuses these too."""
 
 
 def checked_mul(a, b):
@@ -501,7 +501,7 @@ def variable_notes(var, s, args):
         notes.append(DECIMAL_COMMA_HINT)
     if s.too_long:
         notes.append("%d cells gave a result longer than %d characters and were counted as errors and left empty "
-                     "(the script stops these; the app would try to build them)." % (s.too_long, MAX_RESULT_CHARS))
+                     "(the app refuses these too)." % (s.too_long, MAX_RESULT_CHARS))
     if s.source_empty:
         notes.append("This variable has empty cells. Remember that text such as NA, N/A, n/a, NaN, null and None is read as empty "
                      "(the app does the same), so a rule for those words never applies.")

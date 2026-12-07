@@ -131,7 +131,16 @@ function MapStudiesPage() {
 
   const study = currentStudy ?? "";
 
-  const { data: studies = [] } = useStudies();
+  const { data: studies = [], isSuccess: studiesLoaded } = useStudies();
+
+  // A study that was deleted (or never existed) must not stay selected: every
+  // request for it would fail.
+  useEffect(() => {
+    if (studiesLoaded && currentStudy && !studies.some((s) => s.name === currentStudy)) {
+      setCurrentStudy(null);
+      setSelectedVar("");
+    }
+  }, [studiesLoaded, studies, currentStudy, setCurrentStudy]);
   const { data: mappingsData, refetch: refetchMappings } = useMappings(
     study,
     statusFilter === "All" ? undefined : statusFilter,

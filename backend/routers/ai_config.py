@@ -2,7 +2,7 @@ from fastapi import APIRouter, Header, Query
 
 from core.ai_provider import extract_ollama_names
 from core.errors import ai_error_message, log_failure
-from core.config import OLLAMA_BASE_URL, OLLAMA_DEFAULT_CHAT_MODEL, OLLAMA_DEFAULT_EMBEDDING_MODEL
+from core.config import OLLAMA_BASE_URL, OLLAMA_DEFAULT_CHAT_MODEL, OLLAMA_DEFAULT_EMBEDDING_MODEL, ollama_client, openai_compat_client
 from models.schemas import AIConfig, AITestResponse, OllamaModelsResponse, ProviderInfo, SlotTestResult
 
 router = APIRouter()
@@ -30,7 +30,7 @@ PROVIDERS: list[ProviderInfo] = [
         id="openai",
         name="OpenAI",
         requires_api_key=True,
-        api_key_pattern="sk-[A-Za-z0-9]{20,}",
+        api_key_pattern="sk-[A-Za-z0-9_-]{20,}",
         supports_embeddings=True,
         default_chat_model="gpt-4o-mini",
         default_embedding_model="text-embedding-3-small",
@@ -99,21 +99,15 @@ async def list_models(
     """Lists available models for a live-fetchable provider (Ollama, vLLM)."""
     try:
         if provider == "ollama":
-            import ollama
-            client = ollama.Client(host=base_url or OLLAMA_BASE_URL)
+            client = ollama_client(base_url or OLLAMA_BASE_URL)
             resp   = client.list()
             items  = resp.get("models") if isinstance(resp, dict) else getattr(resp, "models", None) or []
             return OllamaModelsResponse(models=sorted(extract_ollama_names(items)))
 
         elif provider == "vllm":
-            from core.config import normalise_openai_compat_base_url
-            import openai
             if not base_url.strip():
                 return OllamaModelsResponse(models=[])
-            client = openai.OpenAI(
-                api_key=api_key or "not-needed",
-                base_url=normalise_openai_compat_base_url(base_url),
-            )
+            client = openai_compat_client(base_url, api_key)
             resp = client.models.list()
             return OllamaModelsResponse(models=sorted(m.id for m in resp.data))
 
