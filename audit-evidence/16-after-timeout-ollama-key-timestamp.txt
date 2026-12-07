@@ -1,0 +1,12 @@
+Timeout set to 5 seconds, AI server accepts the connection and never answers.
+
+BEFORE (main as merged, b60e0ff):
+vllm still waiting after 60 s
+ollama still waiting after 60 s
+
+AFTER (this change):
+vllm returned after 6.9 s: {"connected":false,"chat":{"connected":false,"message":"The AI service did not answer in time. Try again, or raise the timeout."},"embedding":null}
+ollama returned after 6.0 s: {"connected":false,"chat":{"connected":false,"message":"The AI service did not answer in time. Try again, or raise the timeout."},"embedding":null}
+
+New tests after the fix:
+11 passed in 15.13s

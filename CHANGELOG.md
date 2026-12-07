@@ -2,9 +2,10 @@
 
 All notable changes to this project are documented here. Format loosely follows [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 
-## [Unreleased]
+## [0.8.25] — 2026-12-07
 
 ### Security
+- **A key in the `OLLAMA_API_KEY` environment variable is no longer sent to the Ollama address in a request.** The Ollama library attached it to every call. With a hand-started backend, a website open in the same browser could name its own address and receive the key.
 - **The two settings that opened the app to a network are removed.** `MHT_BIND_ADDRESS` and `MHT_ALLOWED_HOSTS` did not give other devices a working app: the pages opened but showed no data and could not save, and the pages refused a computer name outright. They did open the API to everyone on the network with no login. With the current `docker-compose.hub.yml` both are ignored and the app always listens on your own computer only. Download that file again when you update: the setting lived in it, so an old copy still obeys it. To work on the same mappings with colleagues, take turns on one computer or pass a backup along (see `docs/docker.md`). Shared access will return together with logins.
 - **`SECURITY.md` is finished and says how to report a problem.** Use the private "Report a vulnerability" button on the repository's Security tab. The draft banner and the blank fields are gone; the maintainers' own incident plan is kept outside the repository.
 - **The October launch check is removed.** `LAUNCH-CHECK.md` described the app before the access fixes in 0.8.12 to 0.8.14 and still called it not ready. `ACCESS-AUDIT.md` now notes that the vLLM key travels in the `X-Api-Key` header, and the vLLM example address in the AI Configuration panel is a documentation placeholder.
@@ -22,6 +23,9 @@ All notable changes to this project are documented here. Format loosely follows 
 - **The JavaScript library check now blocks.** `npm audit` is clean, so the scan job fails on a new finding instead of only reporting it.
 
 ### Fixed
+- **The Timeout setting is now used.** It was saved but never passed to the AI libraries, so Test Connection and Initialise could wait for minutes on a server that never answers. With Timeout 5 the connection test now gives up after about 6 seconds (measured) and says the AI service did not answer in time. Listing models has a 30 second limit.
+- **Audit times have one timezone ending.** They were written as `...+00:00Z`; they are now `...+00:00`.
+- **The menu shows the release number.** It still said v0.8.10.
 - **A text column mapped without a formula no longer comes out empty.** A variable such as a patient ID, mapped without opening the Transformation section, was exported as an empty column while the report said every value succeeded. With no formula the value is now copied exactly as it is. With a formula, a value that cannot be converted is counted as an error and named in a warning, in the app and in the downloadable script. To change only the type, use the formula `x`.
 - **The help text on the Download Results page matches what the export does.** It said a variable with no transformation was left out of the ZIP. A variable marked Successfully mapped is always included: with a formula the formula is applied, without one the values are copied unchanged.
 - **Saving a mapping for a variable that does not exist returns "not found".** It used to create a stray row.
