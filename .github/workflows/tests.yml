@@ -1,0 +1,29 @@
+# Runs the test suite on every push and pull request, with the same pinned
+# library versions the Docker image installs. Nothing goes to main while this is red.
+name: tests
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  backend:
+    name: Backend tests (pytest)
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-python@5fda3b95a4ea91299a34e894583c3862153e4b97 # v7.0.0
+        with:
+          python-version: "3.12"
+      - name: Install the pinned libraries
+        run: |
+          pip install --require-hashes -r backend/requirements.txt
+          pip install pytest==9.2.0
+      # The two tests that start the frontend need its libraries (node_modules) and are
+      # skipped here; they run on a developer's computer.
+      - name: Run the tests
+        run: python -m pytest tests -q -p no:cacheprovider
