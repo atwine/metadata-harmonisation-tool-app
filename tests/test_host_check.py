@@ -1,5 +1,7 @@
 """Host-header check (finding F3): only the tool's own host names are answered."""
 
+import os
+import subprocess
 import sys
 from pathlib import Path
 
@@ -34,8 +36,19 @@ def test_foreign_hosts_are_refused(client, host):
     assert r.status_code == 403
 
 
-def test_extra_hosts_come_from_the_environment(monkeypatch):
-    monkeypatch.delenv("MHT_ALLOWED_HOSTS", raising=False)
-    assert main.allowed_hosts() == ["localhost", "127.0.0.1", "::1"]
-    monkeypatch.setenv("MHT_ALLOWED_HOSTS", "lab-pc.local, 192.168.1.20 ,")
-    assert main.allowed_hosts() == ["localhost", "127.0.0.1", "::1", "lab-pc.local", "192.168.1.20"]
+def test_no_setting_adds_host_names():
+    """The old MHT_ALLOWED_HOSTS setting is gone: it opened the API to a
+    network without giving other devices a working tool."""
+    script = (
+        "import sys; sys.path.insert(0, 'backend'); import main; "
+        "from fastapi.testclient import TestClient; "
+        "c = TestClient(main.app, base_url='http://localhost:8000'); "
+        "print(c.get('/openapi.json', headers={'Host': 'lab-pc.local:8000'}).status_code)"
+    )
+    out = subprocess.run(
+        [sys.executable, "-c", script],
+        cwd=Path(__file__).resolve().parent.parent,
+        env={**os.environ, "MHT_ALLOWED_HOSTS": "lab-pc.local"},
+        capture_output=True, text=True, check=True,
+    ).stdout
+    assert out.strip() == "403"

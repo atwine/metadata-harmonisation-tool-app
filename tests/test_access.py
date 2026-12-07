@@ -257,11 +257,11 @@ def test_rebinding_site_cannot_read_studies(client):
 # ---- network role: where the API listens ------------------------------------
 
 
-def test_run_backend_listens_on_localhost_by_default(monkeypatch):
+def test_run_backend_listens_on_localhost_only(monkeypatch):
     import uvicorn
 
     seen = {}
-    monkeypatch.delenv("MHT_BIND_ADDRESS", raising=False)
+    monkeypatch.setenv("MHT_BIND_ADDRESS", "0.0.0.0")  # old setting, now ignored
     monkeypatch.setattr(uvicorn, "run", lambda *a, **kw: seen.update(kw))
     runpy.run_path(str(REPO / "run_backend.py"), run_name="__main__")
     assert seen.get("host") == "127.0.0.1", (
@@ -272,8 +272,8 @@ def test_run_backend_listens_on_localhost_by_default(monkeypatch):
 
 @pytest.mark.skipif(shutil.which("docker") is None, reason="docker not installed")
 @pytest.mark.parametrize("compose_file", ["docker-compose.yml", "docker-compose.hub.yml"])
-def test_compose_publishes_on_localhost_by_default(compose_file):
-    env = {k: v for k, v in os.environ.items() if k != "MHT_BIND_ADDRESS"}
+def test_compose_publishes_on_localhost_only(compose_file):
+    env = {**os.environ, "MHT_BIND_ADDRESS": "0.0.0.0"}  # old setting, now ignored
     out = subprocess.run(
         ["docker", "compose", "-f", compose_file, "config", "--format", "json"],
         cwd=REPO, env=env, capture_output=True, text=True, check=True,

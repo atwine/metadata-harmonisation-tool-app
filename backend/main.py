@@ -1,4 +1,3 @@
-import os
 import re
 from pathlib import Path
 from contextlib import asynccontextmanager
@@ -61,12 +60,7 @@ async def refuse_cross_site_writes(request: Request, call_next):
         return JSONResponse({"detail": "Cross-site request refused"}, status_code=403)
     return await call_next(request)
 
-DEFAULT_ALLOWED_HOSTS = ["localhost", "127.0.0.1", "::1"]
-
-
-def allowed_hosts() -> list[str]:
-    extra = os.environ.get("MHT_ALLOWED_HOSTS", "")
-    return DEFAULT_ALLOWED_HOSTS + [h.strip().lower() for h in extra.split(",") if h.strip()]
+ALLOWED_HOSTS = ["localhost", "127.0.0.1", "::1"]
 
 
 class LocalHostMiddleware(TrustedHostMiddleware):
@@ -86,7 +80,7 @@ class LocalHostMiddleware(TrustedHostMiddleware):
         await PlainTextResponse("Invalid host header", status_code=403)(scope, receive, send)
 
 
-app.add_middleware(LocalHostMiddleware, allowed_hosts=allowed_hosts())
+app.add_middleware(LocalHostMiddleware, allowed_hosts=ALLOWED_HOSTS)
 
 app.include_router(codebook.router,   prefix="/api/codebook")
 app.include_router(studies.router,    prefix="/api/studies")
