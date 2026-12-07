@@ -311,13 +311,14 @@ function DownloadResultsPage() {
           {reportOpen && (
             <div className="px-4 pb-4 text-base text-text-secondary space-y-2">
               <p>
-                The ZIP file contains one transformed CSV per study. Only variables marked{" "}
-                <strong>Successfully mapped</strong> with transformation instructions have the
-                expression applied row-by-row.
+                The ZIP file contains one transformed CSV per study. Every variable marked{" "}
+                <strong>Successfully mapped</strong> is included. If it has transformation
+                instructions, the expression is applied row-by-row; if it has none, its values are
+                copied unchanged.
               </p>
               <p>
-                Variables with no transformation, or marked <strong>Marked to reconsider</strong> or{" "}
-                <strong>Marked unmappable</strong>, are excluded from the output.
+                Variables still marked <strong>To do</strong>, <strong>Marked to reconsider</strong>{" "}
+                or <strong>Marked unmappable</strong> are excluded from the output.
               </p>
             </div>
           )}
