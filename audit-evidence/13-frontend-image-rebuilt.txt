@@ -1,0 +1,7 @@
+Frontend Docker image rebuilt from Dockerfile.frontend after the fixes (2026-12-07), measured.
+Build: succeeded.
+Started with the port published as 127.0.0.1:18080 -> 8080 (the compose files publish 127.0.0.1:8080 the same way).
+Server inside the container: Local http://localhost:8080/, Network http://172.17.0.2:8080/ (MHT_FRONTEND_HOST=0.0.0.0 took effect).
+http://127.0.0.1:18080/ -> 200
+http://<this computer network address>:18080/ -> connection refused
+Test container and image removed afterwards.
