@@ -215,9 +215,10 @@ with TestClient(main.app, base_url="http://localhost:8000") as c:
     with db.get_connection() as conn:
         cols = [r[1] for r in conn.execute("PRAGMA table_info(afpo_gaps)")]
         show(14, "MEASURED", f"afpo_gaps columns: {cols}")
-        vals = {"study": "ST", "submitted_to_github": 1}
-        fill = {k: vals.get(k, "t") for k in cols if k != "id"}
-        conn.execute(f"INSERT INTO afpo_gaps ({','.join(fill)}) VALUES ({','.join('?'*len(fill))})", list(fill.values()))
+        conn.execute(
+            "INSERT INTO afpo_gaps (timestamp, study, variable_name, unmatched_value, submitted_to_github) "
+            "VALUES ('t', 'ST', 't', 't', 1)"
+        )
     r = c.delete("/api/studies/ST", headers=H)
     with db.get_connection() as conn:
         left = conn.execute("SELECT COUNT(*) FROM afpo_gaps WHERE submitted_to_github = 1").fetchone()[0]
