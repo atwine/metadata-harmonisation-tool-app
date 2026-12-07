@@ -22,6 +22,7 @@ The backend is a FastAPI app. These are its main routes.
 | GET | `/api/afpo/issue-url` | Build the pre-filled AfPO GitHub issue URL |
 | GET | `/api/afpo/ontology-status` | Current AfPO ontology version and last-sync time |
 | GET | `/api/download/{study}/mapping-csv` | Download mapping table |
+| GET | `/api/download/{study}/script` | Download a standalone Python script that applies the study's confirmed mappings to a full dataset |
 | POST | `/api/download/transformed-data` | Download transformed dataset ZIP |
 | GET | `/api/download/audit-log` | Download the append-only mapping audit trail |
 

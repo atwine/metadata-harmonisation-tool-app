@@ -11,7 +11,7 @@ is logged in.
 | Data | What it holds | Sensitivity |
 |---|---|---|
 | studies | uploaded study variable lists, example data CSVs (real participant-level rows) and context PDFs | sensitive: health |
-| exports | the transformed dataset ZIP (participant-level rows), the mapping CSV and the audit log | sensitive: health |
+| exports | the transformed dataset ZIP (participant-level rows), the mapping CSV, the audit log and the transform script (mappings only, no participant data) | sensitive: health |
 | mappings | each variable's chosen codebook match, transformation, notes and the audit trail | internal |
 | codebook | the target variable list | internal |
 | workspace | running Initialise, its status, and wiping all studies and results | internal |
@@ -24,13 +24,13 @@ is logged in.
 |---|---|---|
 | local | the researcher, using the tool's own pages (served from `localhost`) on the computer running it | all |
 | website | any other website open in the researcher's browser, sending requests to `localhost` in the background | none |
-| network | another device on the same network (Wi-Fi, lab LAN), or anyone on the internet if the port is forwarded | none, unless the researcher opts in (see section 6) |
+| network | another device on the same network (Wi-Fi, lab LAN), or anyone on the internet if the port is forwarded | none |
 
 How the app tells them apart:
 
-- **network** is kept out by where the API listens. By default it listens on
-  `127.0.0.1` only, so other devices can't connect at all. Setting
-  `MHT_BIND_ADDRESS=0.0.0.0` opens it to the network on purpose.
+- **network** is kept out by where the API listens. It listens on
+  `127.0.0.1` only, so other devices can't connect at all. There is no
+  setting that changes this.
 - **website** is kept out by checking each request. A state-changing request
   (POST, PUT, PATCH, DELETE) must come from one of the tool's own `localhost`
   origins, and every request must be addressed to `localhost` or
@@ -65,6 +65,7 @@ How the app tells them apart:
 | POST | /api/mappings/preview-transformation | mappings | view |
 | POST | /api/mappings/validate-expression | mappings | view |
 | GET | /api/download/{study_name}/mapping-csv | exports | view |
+| GET | /api/download/{study_name}/script | exports | view |
 | POST | /api/download/transformed-data | exports | view |
 | GET | /api/download/audit-log | exports | view |
 | GET | /api/ai-config/providers | ai_config | view |
@@ -93,16 +94,20 @@ No route is public: every route belongs to the local researcher only.
 - A website uses DNS rebinding (its own domain resolving to 127.0.0.1) so
   the browser lets it read API replies, then downloads participant data.
   Covered by: website row, exports = `-` (Host header check).
+- A website the researcher has open fetches
+  `http://localhost:8000/api/download/<study>/script` in the background. The
+  script holds the study's mappings but no participant data, and the site
+  still cannot read the reply. Covered by: website row, exports = `-` (CORS
+  and Host checks).
 - Someone calls the API directly instead of using the app's pages. Covered:
   the same three checks apply to any client.
 
 ## 6. Open questions for the owner
 
-- Opening the API to a network (`MHT_BIND_ADDRESS=0.0.0.0`) gives everyone
-  on that network full access, including participant data and deletion,
-  because there are no logins. Is a warning in the README enough, or should
-  network mode require a shared access token? (Issue #4 tracks real
-  authentication.)
+- Answered 2026-12-07: the settings that opened the API to a network
+  (`MHT_BIND_ADDRESS`, `MHT_ALLOWED_HOSTS`) are removed. They gave everyone on
+  the network full access with no login, and other devices still could not
+  use the pages. Shared access waits for real logins (issue #4).
 - Participant-level data sits unencrypted in `input/` and `results/` on the
   researcher's disk. Do the studies' data agreements or ethics approvals
   require disk encryption or deletion after harmonisation?

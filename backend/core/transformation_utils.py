@@ -59,12 +59,22 @@ def dtype_cast(x, dtype: str):
         return np.nan
 
 
+def _is_nan(x) -> bool:
+    return isinstance(x, float) and np.isnan(x)
+
+
 def direct_convert(x, expression: str, source_dtype: str, target_dtype: str):
+    """Apply a Direct formula to one non-empty value. A value that cannot be
+    read as the source type, or a result that cannot be written as the target
+    type, raises ValueError so the caller counts it as an error."""
     x = dtype_cast(x, source_dtype)
-    if isinstance(x, float) and np.isnan(x):
-        return np.nan
+    if _is_nan(x):
+        raise ValueError(f"Value cannot be read as {source_dtype}")
     x = SafeEvaluator().eval_expression(expression, {"x": x})
-    return dtype_cast(x, target_dtype)
+    result = dtype_cast(x, target_dtype)
+    if _is_nan(result):
+        raise ValueError(f"Result cannot be written as {target_dtype}")
+    return result
 
 
 def categorical_convert(x, mapping_str: str):

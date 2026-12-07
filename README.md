@@ -15,7 +15,7 @@ Everything runs on your own computer. Your data never leaves the machine.
 2. **Upload Studies** — one or more study variable CSVs, with optional example data and a context PDF
 3. **Initialise** — the AI writes descriptions and suggests matches
 4. **Map Studies** — you review each variable and confirm its match
-5. **Download Results** — export the mapping table, the transformed data or the audit log
+5. **Download Results** — export the mapping table, the transformed data, the audit log, or a script that applies your mappings to your full dataset (see [Transform your full dataset with a script](docs/script-export.md))
 
 Each page offers a short guided tour the first time you open it; replay it anytime with "Take a tour".
 
@@ -98,6 +98,7 @@ network you do not trust. Details are in [SECURITY.md](SECURITY.md).
 |---|---|
 | Prepare your CSV files | [docs/input-file-format.md](docs/input-file-format.md) |
 | Troubleshoot Docker, back up data, use a different AI provider | [docs/docker.md](docs/docker.md) |
+| Apply your mappings to a full dataset | [docs/script-export.md](docs/script-export.md) |
 | Know what the audit trail records | [docs/audit-trail.md](docs/audit-trail.md) |
 | Report a security problem, or see how the app protects data | [SECURITY.md](SECURITY.md) |
 | Run or change the code (tech stack, project layout, running without Docker, branches) | [docs/development.md](docs/development.md) |
