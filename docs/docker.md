@@ -77,23 +77,18 @@ PowerShell, replace `grep -E "host_ip|published"` with `Select-String "host_ip|p
 You should see `host_ip: 127.0.0.1` above each `published` line. If there is no `host_ip` line,
 or it says `0.0.0.0`, download the file again (step 2 in the README).
 
-To open it to other devices on purpose, set `MHT_BIND_ADDRESS` before `docker compose up`
-(in your shell, or in a `.env` file next to the compose file):
-
-```bash
-MHT_BIND_ADDRESS=0.0.0.0 docker compose up
-```
-
-Everyone on that network then has full access, including downloading and deleting
-participant data. Only do this on a network you trust. For a manual (non-Docker)
-install, `python run_backend.py` reads the same `MHT_BIND_ADDRESS` setting.
-
 The API also refuses any request addressed to a host name other than `localhost`,
 `127.0.0.1` or `::1` (answer 403, "Invalid host header"). This stops a malicious website
 from reaching your data by pointing its own domain at your computer ("DNS rebinding").
-If you open network mode on purpose, list the names or addresses people will use in
-`MHT_ALLOWED_HOSTS` (comma-separated), for example
-`MHT_ALLOWED_HOSTS=192.168.1.20,lab-pc.local`.
+
+**There is no setting to open the app to other devices.** Earlier versions had two,
+`MHT_BIND_ADDRESS` and `MHT_ALLOWED_HOSTS`. They were removed because they did not give
+other devices a working app (the pages opened but showed no data and could not save),
+while they did open the API to the whole network with no login. If either is still in a
+`.env` file or in your shell, it is now ignored. When several people need to work on the
+same mappings, take turns on one computer, or pass the work on with a backup (see
+"Backup and restore" below). Shared access will come back together with logins
+(issue #4).
 
 ## Your data
 

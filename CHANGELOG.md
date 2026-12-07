@@ -4,6 +4,9 @@ All notable changes to this project are documented here. Format loosely follows 
 
 ## [Unreleased]
 
+### Security
+- **The two settings that opened the app to a network are removed.** `MHT_BIND_ADDRESS` and `MHT_ALLOWED_HOSTS` did not give other devices a working app: the pages opened but showed no data and could not save, and a computer name was refused outright. They did open the API to everyone on the network with no login. Both are now ignored, and the app always listens on your own computer only. Download `docker-compose.hub.yml` again when you update, because the setting lived in that file. To work on the same mappings with colleagues, take turns on one computer or pass a backup along (see `docs/docker.md`). Shared access will return together with logins.
+
 ### Added
 - **Download a script to transform your full dataset.** The Download Results page has a new "Download script" button for each study. The script (`transform_<study>.py`) applies the study's confirmed mappings and transformations to your own full CSV on your own computer, so the full data never goes through the app. Run `python transform_<study>.py --input my_data.csv --output out.csv` (needs Python and pandas). It reads in chunks, guesses the separator and text encoding (override with `--sep` and `--encoding`), and writes a results report next to the output (`_report.txt` and `_report.json`) listing what was converted, what came out empty, every lookup value the rule had never seen with its row count, and skipped variables. The report may contain participant values, so keep it private. A test requires the script's output to match the app's, cell for cell. New route `GET /api/download/{study}/script` (listed in `ACCESS.md`). See `docs/script-export.md`.
 

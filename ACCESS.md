@@ -24,13 +24,13 @@ is logged in.
 |---|---|---|
 | local | the researcher, using the tool's own pages (served from `localhost`) on the computer running it | all |
 | website | any other website open in the researcher's browser, sending requests to `localhost` in the background | none |
-| network | another device on the same network (Wi-Fi, lab LAN), or anyone on the internet if the port is forwarded | none, unless the researcher opts in (see section 6) |
+| network | another device on the same network (Wi-Fi, lab LAN), or anyone on the internet if the port is forwarded | none |
 
 How the app tells them apart:
 
-- **network** is kept out by where the API listens. By default it listens on
-  `127.0.0.1` only, so other devices can't connect at all. Setting
-  `MHT_BIND_ADDRESS=0.0.0.0` opens it to the network on purpose.
+- **network** is kept out by where the API listens. It listens on
+  `127.0.0.1` only, so other devices can't connect at all. There is no
+  setting that changes this.
 - **website** is kept out by checking each request. A state-changing request
   (POST, PUT, PATCH, DELETE) must come from one of the tool's own `localhost`
   origins, and every request must be addressed to `localhost` or
@@ -104,11 +104,10 @@ No route is public: every route belongs to the local researcher only.
 
 ## 6. Open questions for the owner
 
-- Opening the API to a network (`MHT_BIND_ADDRESS=0.0.0.0`) gives everyone
-  on that network full access, including participant data and deletion,
-  because there are no logins. Is a warning in the README enough, or should
-  network mode require a shared access token? (Issue #4 tracks real
-  authentication.)
+- Answered 2026-12-07: the settings that opened the API to a network
+  (`MHT_BIND_ADDRESS`, `MHT_ALLOWED_HOSTS`) are removed. They gave everyone on
+  the network full access with no login, and other devices still could not
+  use the pages. Shared access waits for real logins (issue #4).
 - Participant-level data sits unencrypted in `input/` and `results/` on the
   researcher's disk. Do the studies' data agreements or ethics approvals
   require disk encryption or deletion after harmonisation?

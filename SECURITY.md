@@ -56,7 +56,7 @@ The app stores almost no secrets. Where each one lives and how to replace it:
 | Anyone's GitHub account or maintainer access | GitHub | **[OWNER TO FILL: who can remove a maintainer, and how fast]** |
 
 There are no passwords or login sessions to revoke: the tool has no accounts. If the app was ever
-opened to a network on purpose (`MHT_BIND_ADDRESS=0.0.0.0`, see [docs/docker.md](docs/docker.md)),
+opened to a network (an old compose file, or the `MHT_BIND_ADDRESS=0.0.0.0` setting that existed up to 0.8.24),
 treat everyone who was on that network during that time as having had access.
 
 ## 5. Telling people
@@ -87,9 +87,9 @@ treat everyone who was on that network during that time as having had access.
 - AfPO GitHub issue submission is always a manual click — the app never submits on the user's behalf. A local flag prevents this installation from re-filing a term it already submitted, and a live GitHub issue search (`GET /api/afpo/check-github`) catches duplicates across installations too, since every installation of this app points at the same shared AfPO repo.
 - Both destructive actions in the app (Clear Workspace, deleting a study) require an explicit confirmation dialog rather than a single click — a deliberate defense against accidental data loss.
 - Security scanners run on every commit (gitleaks pre-commit hook; install with `python -m pip install pre-commit && python -m pre_commit install`) and on every push and weekly in GitHub Actions (gitleaks, pip-audit, npm audit, Semgrep). See `.github/workflows/security-scans.yml`.
-- The app listens on `127.0.0.1` only by default (Docker ports and `run_backend.py`), so other devices on your network cannot reach it. Setting `MHT_BIND_ADDRESS=0.0.0.0` opens it to the network on purpose; do that only on a trusted network (see [docs/docker.md](docs/docker.md)).
+- The app listens on `127.0.0.1` only (Docker ports and `run_backend.py`), so other devices on your network cannot reach it. No setting changes this (see [docs/docker.md](docs/docker.md)).
 - State-changing requests (POST, PUT, PATCH, DELETE) that carry a browser `Origin` other than the tool's own `localhost` pages are refused with 403, so another website open in your browser cannot upload, overwrite or wipe data. Requests with no `Origin` (curl, scripts) are allowed.
-- The API only answers requests addressed to `localhost`, `127.0.0.1` or `::1` (the `Host` header); anything else gets 403. This blocks DNS-rebinding attacks. `MHT_ALLOWED_HOSTS` (comma-separated) adds names for the opt-in network mode.
+- The API only answers requests addressed to `localhost`, `127.0.0.1` or `::1` (the `Host` header); anything else gets 403. This blocks DNS-rebinding attacks.
 - ⚠️ A known gap (tracked in [issue #4](../../issues/4)): the API currently has no authentication — don't expose the backend beyond localhost/trusted networks as-is.
 
 ## What this plan does not cover
