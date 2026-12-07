@@ -65,7 +65,7 @@ volume and aren't re-downloaded.
 
 ## Who can reach the app (network access)
 
-By default the app is reachable **only from your own computer**: Docker publishes ports
+The app is reachable **only from your own computer**: Docker publishes ports
 8080 and 8000 on `127.0.0.1`, so other devices on your Wi-Fi or lab network cannot connect.
 This matters because the app has no login and holds participant data.
 
@@ -85,7 +85,9 @@ from reaching your data by pointing its own domain at your computer ("DNS rebind
 `MHT_BIND_ADDRESS` and `MHT_ALLOWED_HOSTS`. They were removed because they did not give
 other devices a working app (the pages opened but showed no data and could not save),
 while they did open the API to the whole network with no login. If either is still in a
-`.env` file or in your shell, it is now ignored. When several people need to work on the
+`.env` file or in your shell, it is ignored, provided you use the current compose file.
+An old copy of `docker-compose.hub.yml` still obeys `MHT_BIND_ADDRESS`, so download the
+file again when you update and run the check above. When several people need to work on the
 same mappings, take turns on one computer, or pass the work on with a backup (see
 "Backup and restore" below). Shared access will come back together with logins
 (issue #4).
