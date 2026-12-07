@@ -24,6 +24,7 @@ All notable changes to this project are documented here. Format loosely follows 
 
 ### Fixed
 - **The Timeout setting is now used.** It was saved but never passed to the AI libraries, so Test Connection and Initialise could wait for minutes on a server that never answers. With Timeout 5 the connection test now gives up after about 6 seconds (measured) and says the AI service did not answer in time. Listing models has a 30 second limit.
+- **The export report names values a lookup table does not know.** A value missing from a Categorical rule came out empty while the report said every value succeeded. The counts are unchanged, and the report now adds a line such as `3 value(s) of sbsmk are not in the lookup table and were left empty (not counted as errors): "S" (2 rows), "N" (1 row)`. The downloadable script already listed these.
 - **Audit times have one timezone ending.** They were written as `...+00:00Z`; they are now `...+00:00`.
 - **The menu shows the release number.** It still said v0.8.10.
 - **A text column mapped without a formula no longer comes out empty.** A variable such as a patient ID, mapped without opening the Transformation section, was exported as an empty column while the report said every value succeeded. With no formula the value is now copied exactly as it is. With a formula, a value that cannot be converted is counted as an error and named in a warning, in the app and in the downloadable script. To change only the type, use the formula `x`.
