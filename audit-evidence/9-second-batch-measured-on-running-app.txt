@@ -1,0 +1,27 @@
+Measured on the running app, 2026-12-07, after the second batch of fixes.
+
+B. Hand-started frontend (npm run dev)
+   before: http://192.168.178.59:8080/                 -> HTTP 200 (pages and source files reachable from the network)
+   after:  http://192.168.178.59:8080/                 -> refused
+           http://localhost:8080/ and 127.0.0.1:8080   -> HTTP 200
+
+C. AI server address rules
+   GET /api/ai-config/models?provider=vllm&base_url=http://169.254.169.254 -> {"models":[]} and no call made
+   before: an OpenAI key was sent to whatever base_url the request named (see 1-before-fixes.txt, item 5)
+   after:  an OpenAI or Anthropic key only goes to api.openai.com / api.anthropic.com (tests/test_ai_base_url_rules.py)
+
+D. Cloud AI warning: see 8-browser-cloud-ai-warning.png
+
+E. Mapping CSV downloaded from the running app after saving the note  =cmd|' /C calc'!A0
+   before: age,age,,=cmd|' /C calc'!A0,Successfully mapped,...
+   after:  age,age,,'=cmd|' /C calc'!A0,Successfully mapped,...
+
+F. pip-audit on the pinned backend/requirements.txt: "No known vulnerabilities found"
+   docker compose config: ollama image = ollama/ollama:0.40.21@sha256:8079c3b9...
+
+F, continued.
+   Docker Hub: ollama/ollama:0.40.21 has digest sha256:8079c3b9... (the one pinned)
+   Backend image built from the pinned list with --require-hashes; the container answered
+   /api/studies/ (200), refused the 300 MB formula, and refused a cross-site write (403).
+   The versions installed on this computer before (fastapi 0.115.7, starlette 0.45.3,
+   python-multipart 0.0.20) have known holes according to pip-audit, so they were not pinned.

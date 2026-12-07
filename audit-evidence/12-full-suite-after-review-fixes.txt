@@ -1,0 +1,5 @@
+After the review fixes (2026-12-07)
+Pinned library versions: 376 passed, 4 skipped (first run 373 passed, 3 failed in tests/test_ai_key_header.py because its stand-in AI client did not accept the new no-redirect setting; stand-in updated, those 3 re-run and pass).
+3 failed, 373 passed, 4 skipped, 2 warnings in 170.88s (0:02:50)
+
+[exited with code 0]
