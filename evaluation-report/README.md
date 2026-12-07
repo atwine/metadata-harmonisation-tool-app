@@ -12,7 +12,6 @@ first, then `SECURITY-EVALUATION.md`.
 | `ACCESS.md` | The access rules, to live at the repo root |
 | `test_access.py` | 91 tests proving the rules; 36 failed on `main` |
 | `access-audit-before.txt` | Test output before any fix |
-| `LAUNCH-CHECK.md` | The 20-item launch-readiness check and owner questions |
 
 ## The rule being enforced
 
@@ -97,7 +96,7 @@ Ask; don't decide:
 - The 4 remaining npm problems in Cloudflare's tooling, whose fix is a
   breaking downgrade, and whether the Cloudflare deployment scaffolding
   (`wrangler.jsonc`) is used at all.
-- The questions in `ACCESS.md` section 6 and `LAUNCH-CHECK.md`: data
+- The questions in `ACCESS.md` section 6: data
   agreements and retention for participant data, disk encryption, sending
   study text to cloud AI providers, backups and an incident plan.
 
@@ -108,6 +107,6 @@ Ask; don't decide:
 - The hand check above works.
 - From a second device on the same network, `http://<laptop-ip>:8000` no
   longer connects.
-- Run the `launch-check` skill to update `LAUNCH-CHECK.md`, and consider the
+- Run the `launch-check` skill again, and consider the
   `security-scans` skill so secrets and library holes are caught on every
   push.
