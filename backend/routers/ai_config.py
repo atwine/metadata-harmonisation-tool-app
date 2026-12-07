@@ -62,8 +62,10 @@ async def get_providers():
     return PROVIDERS
 
 
+# The two routes below wait for an AI server, so they are plain functions: FastAPI runs
+# those on a worker thread, and the rest of the app keeps answering while they wait.
 @router.post("/test", response_model=AITestResponse)
-async def test_connection(config: AIConfig):
+def test_connection(config: AIConfig):
     from core.ai_provider import AIProviderWrapper
     try:
         wrapper = AIProviderWrapper(config)
@@ -90,8 +92,10 @@ async def test_connection(config: AIConfig):
     )
 
 
-@router.get("/models", response_model=OllamaModelsResponse)
-async def list_models(
+# POST, not GET: the app refuses POST from other websites, so a page elsewhere cannot make
+# the app wait on an address of its choosing.
+@router.post("/models", response_model=OllamaModelsResponse)
+def list_models(
     provider: str = Query(...),
     base_url: str = Query(""),
     api_key: str = Header("", alias="X-Api-Key"),

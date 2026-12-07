@@ -9,7 +9,7 @@ E       AssertionError: assert not True
 E        +  where True = <built-in method endswith of str object at 0x000002B560315980>('+00:00Z')
 E        +    where <built-in method endswith of str object at 0x000002B560315980> = '2026-12-07T13:52:43.572057+00:00Z'.endswith
 
-C:\Users\ic\OneDrive\Desktop\instruction-follower\.claude\worktrees\wonderful-nash-816ee5\tests\test_ai_timeout_and_ollama_key.py:69: AssertionError
+tests\test_ai_timeout_and_ollama_key.py:69: AssertionError
 =========================== short test summary info ===========================
 FAILED tests/test_ai_timeout_and_ollama_key.py::test_the_timeout_setting_reaches_the_ai_client[AIProvider.OLLAMA-extra0]
 FAILED tests/test_ai_timeout_and_ollama_key.py::test_the_timeout_setting_reaches_the_ai_client[AIProvider.VLLM-extra1]

@@ -44,11 +44,22 @@ services:
       OLLAMA_DEFAULT_EMBEDDING_MODEL: nomic-embed-text
     volumes:
       - ollama_data:/root/.ollama
+    # Ready means both models are downloaded, so the app does not open before Initialise
+    # can work. The first download can take a long time: failures in the first 60 minutes
+    # are not counted.
     healthcheck:
-      test: ["CMD", "ollama", "list"]
+      test:
+        - CMD-SHELL
+        - >-
+          chat="$${OLLAMA_DEFAULT_CHAT_MODEL:-llama3.2:3b}";
+          embedding="$${OLLAMA_DEFAULT_EMBEDDING_MODEL:-nomic-embed-text}";
+          names="$$(ollama list | awk 'NR>1 {print $$1}')";
+          echo "$$names" | grep -qxF -e "$$chat" -e "$$chat:latest" &&
+          echo "$$names" | grep -qxF -e "$$embedding" -e "$$embedding:latest"
       interval: 5s
       timeout: 5s
       retries: 60
+      start_period: 60m
     restart: unless-stopped
 
   backend:

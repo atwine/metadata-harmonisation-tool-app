@@ -1,0 +1,27 @@
+After the fixes: the same four test files as in 18-before-four-guide-items.txt
+
+.....................                                                    [100%]
+21 passed in 2.48s
+
+Measured on the running app (local dev servers, Chrome, 2026-12-07)
+
+1. Confidence saved with a mapping
+   Saved the mapping for Demo_Study / age from the Map Studies page.
+   GET /api/mappings/Demo_Study then showed "confidence":"90" (it was empty before).
+
+2. Error log file
+   After the backend restarted, logs/app.log existed and its last line was
+   "2026-12-07 16:50:58,221 INFO Application startup complete."
+
+3. Text that is too long
+   Typed 527 characters into Notes: the box held 500 and the counter read "500 / 500".
+   The Expression box showed "1 / 500". Screenshot: 18-browser-500-character-counter.jpg
+   A direct request with 501 characters of notes was answered with status 422 and
+   {"detail":"Too long: notes can be at most 500 characters."}
+
+4. Ollama ready check (ollama/ollama:0.40.21, the pinned image, no network)
+   Container with no models:                      ready check exit code 1 (not ready)
+   Container with llama3.2:3b and nomic-embed-text: ready check exit code 0 (ready)
+   Same container, chat model name not downloaded:  ready check exit code 1 (not ready)
+   "docker compose -f docker-compose.hub.yml config" reads the check and start_period 1h0m0s.
+   Not measured: a first start with a real download from an empty volume.

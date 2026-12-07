@@ -1,0 +1,20 @@
+After the fixes: the tests from 21-before-audit-leads.txt and the tests they touch
+
+....................................................                     [100%]
+52 passed in 21.45s
+
+Measured on the running backend (hand-started, 127.0.0.1:8000, 2026-12-07)
+
+  WebSocket attempt from another site, three times:  404 each time
+    lines in logs/app.log before 28, after 28; lines holding the address asked for: 0
+    (before the fix each attempt would be logged with its address; with WebSockets off but
+    no filter, each attempt added two warning lines)
+  GET  /api/ai-config/models from another site:      405
+  POST /api/ai-config/models from another site:      403
+  POST /api/ai-config/models from the app's pages:   200
+
+In Chrome, the AI Configuration panel listed the local models in both model boxes
+(gemma3:4b, llama3.1:8b, nomic-embed-text:latest), so the app's own request still works.
+
+Not measured: a real failed start-up of the server, and the Docker image started with
+"--ws none" (the image was not rebuilt for this check).

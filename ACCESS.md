@@ -70,7 +70,7 @@ How the app tells them apart:
 | GET | /api/download/audit-log | exports | view |
 | GET | /api/ai-config/providers | ai_config | view |
 | POST | /api/ai-config/test | ai_config | view |
-| GET | /api/ai-config/models | ai_config | view |
+| POST | /api/ai-config/models | ai_config | view |
 | GET | /api/afpo/issue-url | afpo | view |
 | POST | /api/afpo/lookup | afpo | view |
 | POST | /api/afpo/gaps/submitted | afpo | edit |

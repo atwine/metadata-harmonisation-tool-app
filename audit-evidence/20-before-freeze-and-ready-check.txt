@@ -1,0 +1,15 @@
+Before the fixes: new tests for the app-freeze lead and the loose Ollama ready check
+
+E       assert 1.2189999999827705 < 0.8
+E       assert 1.2339999999967404 < 0.8
+E       assert (0 == 2)
+E        +  where 0 = <built-in method count of str object at 0x000002C17FB24710>('grep -qxF')
+E        +    where <built-in method count of str object at 0x000002C17FB24710> = '\n      test:\n        - CMD-SHELL\n        - >-\n          ollama list | grep -q "^$${
+E       assert (0 == 2)
+E        +  where 0 = <built-in method count of str object at 0x000002C17FB24870>('grep -qxF')
+E        +    where <built-in method count of str object at 0x000002C17FB24870> = '\n      test:\n        - CMD-SHELL\n        - >-\n          ollama list | grep -q "^$${
+FAILED tests/test_ai_calls_do_not_freeze_the_app.py::test_listing_models_does_not_hold_up_other_requests
+FAILED tests/test_ai_calls_do_not_freeze_the_app.py::test_testing_the_connection_does_not_hold_up_other_requests
+FAILED tests/test_ollama_ready_check.py::test_a_model_with_a_longer_name_does_not_count[docker-compose.yml]
+FAILED tests/test_ollama_ready_check.py::test_a_model_with_a_longer_name_does_not_count[docker-compose.hub.yml]
+4 failed, 4 passed in 4.68s

@@ -1,0 +1,22 @@
+        check = healthcheck(compose_file)
+>       minutes = int(re.search(r"start_period:\s*(\d+)m", check).group(1))
+                      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       AttributeError: 'NoneType' object has no attribute 'group'
+
+tests\test_ollama_ready_check.py:28: AttributeError
+=========================== short test summary info ===========================
+FAILED tests/test_saved_confidence.py::test_confidence_of_the_chosen_match_is_saved_and_exported
+FAILED tests/test_saved_confidence.py::test_confidence_is_looked_up_on_the_server_not_taken_from_the_request
+FAILED tests/test_saved_confidence.py::test_patient_id_and_date_confidence_are_saved_too
+FAILED tests/test_error_log_file.py::test_a_failure_is_written_to_the_log_file_without_its_text
+FAILED tests/test_error_log_file.py::test_the_log_file_is_limited_in_size - a...
+FAILED tests/test_error_log_file.py::test_clearing_the_workspace_keeps_the_log_and_still_works
+FAILED tests/test_error_log_file.py::test_the_unused_results_folder_is_not_created
+FAILED tests/test_too_long_message.py::test_a_note_over_500_characters_gets_a_plain_message
+FAILED tests/test_too_long_message.py::test_two_long_fields_are_both_named - ...
+FAILED tests/test_too_long_message.py::test_the_refused_text_is_not_sent_back
+FAILED tests/test_ollama_ready_check.py::test_ready_means_both_models_are_listed[docker-compose.yml]
+FAILED tests/test_ollama_ready_check.py::test_ready_means_both_models_are_listed[docker-compose.hub.yml]
+FAILED tests/test_ollama_ready_check.py::test_a_slow_first_download_is_not_reported_as_a_failure[docker-compose.yml]
+FAILED tests/test_ollama_ready_check.py::test_a_slow_first_download_is_not_reported_as_a_failure[docker-compose.hub.yml]
+14 failed, 3 passed in 5.66s

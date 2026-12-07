@@ -1,0 +1,5 @@
+E       assert 'Exception in ASGI application: ValueError' in '2026-12-07 17:03:40,390 ERROR Exception in ASGI application\nTraceback (most recent call last):\n
+E       ValueError: could not convert string to float: 'not a number'
+FAILED tests/test_error_log_file.py::test_a_crash_is_written_without_its_text_or_traceback
+FAILED tests/test_saved_confidence.py::test_a_damaged_suggestions_file_does_not_block_saving
+2 failed, 8 passed in 4.51s
