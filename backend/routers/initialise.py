@@ -178,12 +178,13 @@ async def get_status():
 
 @router.post("/clear-workspace")
 async def clear_workspace():
-    """Delete all runtime files in input/, results/, logs/."""
+    """Empty input/ and results/. The error log in logs/ is kept: it holds no study
+    data, and it is what a tester sends when something goes wrong."""
     project_root = Path(".").resolve()
     cleared: list[str] = []
 
     try:
-        for d in ["input", "results", "logs"]:
+        for d in ["input", "results"]:
             path = Path(d).resolve()
             # Safety: must be a direct child of project root
             if path.parent == project_root and path.exists():

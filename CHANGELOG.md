@@ -2,6 +2,22 @@
 
 All notable changes to this project are documented here. Format loosely follows [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 
+## [0.8.26] — 2026-12-07
+
+### Security
+- **A slow AI server can no longer freeze the app.** Listing models and Test Connection waited for the AI server in a way that stopped every other page from answering. A website open in the same browser could point the model list at an address that never answers and hold the app for 30 seconds at a time. Both now wait on a worker thread, so the rest of the app keeps answering (measured: another page answered in under 0.8 seconds during the wait, against 1.2 seconds before).
+- **The error log file never holds the text of a crash.** The server logs an unexpected crash with its full trace, which can contain cell values and folder paths. `logs/app.log` gets the kind of error only, for example `Exception in ASGI application: ValueError`. The console still shows the full trace.
+
+### Added
+- **An error log file you can send.** The server now also writes its log to `logs/app.log` (in Docker: `harmonisation-data/logs/app.log`). It holds the time, the step that failed and the kind of error, never file contents or values. It is kept to about 4 MB (one file of 1 MB plus three older ones). Clear Workspace no longer empties `logs/`, so the file survives a reset.
+- **A character counter on Notes and on the transformation Expression or Mapping.** Both boxes show `N / 500` and stop at 500 characters, which is the limit the server already had.
+
+### Fixed
+- **The confidence is saved with a mapping.** Saving a mapping stored an empty confidence, so the mapping file and `mapping_summary.csv` had blank `confidence`, `patient_id_confidence` and `date_confidence` columns. The server now looks up the confidence of the match you chose in the suggestions Initialise wrote. A match the AI did not suggest stays blank, a confidence sent by the browser is ignored, and a damaged suggestions file leaves the confidence blank without blocking the save.
+- **Text that is too long gets a sentence instead of a code.** The server answered with a block of technical text. It now says, for example, `Too long: notes can be at most 500 characters.` and does not send your text back.
+- **With the bundled Ollama, the app opens only when both AI models are downloaded.** Ollama was reported ready as soon as it started, so the app could open while the models were still downloading and Initialise failed. The ready check in both compose files now waits for the chat model and the embedding model, matched by their whole names. Download `docker-compose.hub.yml` again to get it. If the first download takes more than about an hour, `docker compose up` stops waiting: run the same command again and the download carries on.
+- **The backend no longer creates an empty `results/` folder at start.** Nothing wrote to it.
+
 ## [0.8.25] — 2026-12-07
 
 ### Security

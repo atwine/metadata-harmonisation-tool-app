@@ -1,8 +1,45 @@
+import copy
 import logging
+from logging.handlers import RotatingFileHandler
+from pathlib import Path
 
 from fastapi import HTTPException
 
 logger = logging.getLogger("uvicorn.error")
+
+LOG_FILE = Path("logs") / "app.log"
+LOG_FILE_BYTES = 1_000_000  # with LOG_FILE_BACKUPS older files, about 4 MB at most
+LOG_FILE_BACKUPS = 3
+
+
+class _KindOnlyFormatter(logging.Formatter):
+    """A crash is logged with its traceback, which can hold cell values and folder paths.
+    The file gets the kind of error only; the console keeps the full text."""
+
+    def format(self, record: logging.LogRecord) -> str:
+        if not record.exc_info and not record.exc_text:
+            return super().format(record)
+        kind = record.exc_info[0].__name__ if record.exc_info and record.exc_info[0] else "error"
+        plain = copy.copy(record)
+        plain.exc_info = None
+        plain.exc_text = None
+        plain.stack_info = None
+        return "%s: %s" % (super().format(plain), kind)
+
+
+def start_log_file() -> logging.Handler:
+    """Also write what the server logs to logs/app.log, so a tester can send one file.
+    The lines hold the kind of error only (see server_error and log_failure below)."""
+    LOG_FILE.parent.mkdir(exist_ok=True)
+    handler = RotatingFileHandler(LOG_FILE, maxBytes=LOG_FILE_BYTES, backupCount=LOG_FILE_BACKUPS, encoding="utf-8")
+    handler.setFormatter(_KindOnlyFormatter("%(asctime)s %(levelname)s %(message)s"))
+    logger.addHandler(handler)
+    return handler
+
+
+def stop_log_file(handler: logging.Handler) -> None:
+    logger.removeHandler(handler)
+    handler.close()
 
 GENERIC_500 = "Something went wrong. Check the server log."
 

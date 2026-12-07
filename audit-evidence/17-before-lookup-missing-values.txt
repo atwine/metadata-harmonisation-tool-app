@@ -1,7 +1,7 @@
 >       assert '"v0" (1 row)' in text and '"v29"' not in text
 E       assert ('"v0" (1 row)' in 'Validation Report\n=================\n\n- age: success=30, errors=0\n\nTotal successes: 30\nTotal errors: 0')
 
-C:\Users\ic\OneDrive\Desktop\instruction-follower\.claude\worktrees\wonderful-nash-816ee5\tests\test_lookup_missing_values.py:46: AssertionError
+tests\test_lookup_missing_values.py:46: AssertionError
 =========================== short test summary info ===========================
 FAILED tests/test_lookup_missing_values.py::test_values_missing_from_the_lookup_table_are_named_in_both_reports
 FAILED tests/test_lookup_missing_values.py::test_a_long_list_of_missing_values_is_cut_short

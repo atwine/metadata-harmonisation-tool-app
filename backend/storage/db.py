@@ -86,7 +86,7 @@ def init_db() -> None:
 
 
 def clear_all() -> None:
-    """Used by clear-workspace alongside wiping input/, results/, logs/ so a
+    """Used by clear-workspace alongside wiping input/ and results/ so a
     workspace reset is actually a clean slate for mapping progress.
 
     Deliberately spares two things: gaps already submitted to GitHub
