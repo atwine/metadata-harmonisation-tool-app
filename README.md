@@ -2,6 +2,8 @@
 
 A web application for mapping study dataset variables onto a canonical target codebook, built for the [eLwazi Open Data Science Platform](https://elwazi.org).
 
+**New here?** The [step-by-step guide](https://elwazi.github.io/metadata-harmonisation-tool-docs/) walks you through installing and using the app.
+
 See [CHANGELOG.md](CHANGELOG.md) for release notes.
 
 ## What it does
@@ -96,6 +98,7 @@ network you do not trust. Details are in [SECURITY.md](SECURITY.md).
 
 | If you want to… | Read |
 |---|---|
+| Follow a step-by-step guide to the whole app | [The online guide](https://elwazi.github.io/metadata-harmonisation-tool-docs/) |
 | Prepare your CSV files | [docs/input-file-format.md](docs/input-file-format.md) |
 | Troubleshoot Docker, back up data, use a different AI provider | [docs/docker.md](docs/docker.md) |
 | Apply your mappings to a full dataset | [docs/script-export.md](docs/script-export.md) |
