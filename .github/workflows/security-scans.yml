@@ -60,20 +60,14 @@ jobs:
     name: JavaScript libraries with known holes (npm audit)
     runs-on: ubuntu-latest
     timeout-minutes: 10
-    # OWNER-APPROVED EXCEPTION (decision D7, 2026-10-08): the first run found 22
-    # problems (1 critical, 16 high) that come from the build and dev tooling
-    # (vite, TanStack Start, wrangler/miniflare, undici, ws) which package.json
-    # lists under "dependencies". This job still runs and prints every finding,
-    # but does not turn the run red. Remove "continue-on-error" once the
-    # packages are updated (follow-up: update the JavaScript packages, then
-    # re-run the full upload, initialise, map and download flow).
-    continue-on-error: true
+    # Strict since 2026-12-07: the packages were updated and npm audit reports
+    # nothing, so the exception from decision D7 (2026-10-08) is no longer needed.
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - uses: actions/setup-node@820762786026740c76f36085b0efc47a31fe5020 # v7.0.0
         with:
           node-version: "22"
-      - name: Audit package-lock.json (high and critical fail this job, see exception above)
+      - name: Audit package-lock.json (high and critical fail this job)
         run: |
           if [ ! -f package-lock.json ]; then echo "No package-lock.json."; exit 0; fi
           npm audit --audit-level=high --omit=dev

@@ -1,0 +1,17 @@
+FAILED tests/test_ai_base_url_rules.py::test_wrapped_forms_of_the_credentials_address_are_refused[http://[64:ff9b::a9fe:a9fe]/]
+FAILED tests/test_ai_base_url_rules.py::test_wrapped_forms_of_the_credentials_address_are_refused[http://[2002:a9fe:a9fe::1]/]
+FAILED tests/test_ai_base_url_rules.py::test_wrapped_forms_of_the_credentials_address_are_refused[http://[::169.254.169.254]/]
+FAILED tests/test_ai_base_url_rules.py::test_wrapped_forms_of_the_credentials_address_are_refused[http://[fd00:ec2::254]/]
+FAILED tests/test_ai_base_url_rules.py::test_ai_clients_do_not_follow_a_redirect_to_another_address[AIProvider.OLLAMA]
+FAILED tests/test_ai_base_url_rules.py::test_ai_clients_do_not_follow_a_redirect_to_another_address[AIProvider.VLLM]
+FAILED tests/test_ai_keys_and_embeddings.py::test_a_sixteen_character_azure_key_is_accepted
+FAILED tests/test_resource_limits.py::test_only_numbers_and_text_are_allowed_in_a_formula[b'a' * 999999999]
+FAILED tests/test_resource_limits.py::test_only_numbers_and_text_are_allowed_in_a_formula[x * True]
+FAILED tests/test_resource_limits.py::test_only_numbers_and_text_are_allowed_in_a_formula[None]
+FAILED tests/test_resource_limits.py::test_only_numbers_and_text_are_allowed_in_a_formula[...]
+FAILED tests/test_resource_limits.py::test_preview_does_not_send_back_huge_values
+FAILED tests/test_resource_limits.py::test_initialise_stays_locked_until_its_work_has_really_stopped
+FAILED tests/test_description_prompt_safety.py::test_no_spelling_of_the_closing_tag_survives[< /variable_name>]
+FAILED tests/test_description_prompt_safety.py::test_no_spelling_of_the_closing_tag_survives[</variable_name x>]
+FAILED tests/test_description_prompt_safety.py::test_no_spelling_of_the_closing_tag_survives[</variable_name\u200b>]
+16 failed, 65 passed, 1 warning in 10.36s

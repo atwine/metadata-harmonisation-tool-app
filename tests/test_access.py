@@ -83,11 +83,24 @@ def _url(path: str) -> str:
     return path.replace("{study_name}", STUDY).replace("{variable_name}", "age")
 
 
+def _routes():
+    """(path, methods, dependant) of every API route. Newer FastAPI keeps the routes of
+    an included router nested, so app.routes alone no longer lists them."""
+    try:
+        from fastapi.routing import iter_route_contexts
+    except ImportError:
+        return [(r.path, r.methods, r.dependant) for r in app.routes if isinstance(r, APIRoute)]
+    return [
+        (c.path, c.methods, c.dependant)
+        for c in iter_route_contexts(app.routes)
+        if getattr(c, "dependant", None) is not None
+    ]
+
+
 def _api_routes():
-    for route in app.routes:
-        if isinstance(route, APIRoute):
-            for method in sorted(route.methods - {"HEAD", "OPTIONS"}):
-                yield method, route.path
+    for path, methods, _ in _routes():
+        for method in sorted(methods - {"HEAD", "OPTIONS"}):
+            yield method, path
 
 
 # ACCESS.md grid: local may use every route; website and rebinding may use none.
@@ -105,12 +118,9 @@ def _form_for(path: str, method: str):
     attacker's HTML form would fill them."""
     from fastapi.params import File
 
-    route = next(
-        r for r in app.routes
-        if isinstance(r, APIRoute) and r.path == path and method in r.methods
-    )
+    dependant = next(d for p, methods, d in _routes() if p == path and method in methods)
     fields, files = {}, {}
-    for param in route.dependant.body_params:
+    for param in dependant.body_params:
         if not param.required:
             continue
         if isinstance(param.field_info, File):
@@ -205,6 +215,19 @@ def test_access_rule(client, case: Case):
             f"ACCESS LEAK: {case.role} request reached {case.method} {case.url} "
             f"(status {response.status_code}). ACCESS.md says: {case.why}"
         )
+
+
+def test_the_route_list_is_complete():
+    """Guards the list itself: if a library update hides routes from _api_routes(),
+    the access tests would shrink without failing. The API's own published
+    description is the independent count."""
+    described = {
+        (method.upper(), path)
+        for path, operations in app.openapi()["paths"].items()
+        for method in operations
+        if method.upper() not in ("HEAD", "OPTIONS")
+    }
+    assert described and set(_api_routes()) == described
 
 
 def test_every_route_has_rules():

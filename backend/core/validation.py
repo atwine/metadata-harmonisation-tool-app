@@ -83,6 +83,3 @@ def validate_study_variables_df(df: pd.DataFrame) -> tuple[list[str], list[str]]
 
     return errors, warnings
 
-
-def sanitise_sql_string(value: str) -> str:
-    return str(value).replace("'", "''")

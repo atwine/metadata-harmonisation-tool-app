@@ -10,8 +10,7 @@
     {
       "name": "backend",
       "runtimeExecutable": "python",
-      "runtimeArgs": ["-m", "uvicorn", "main:app", "--reload", "--port", "8000"],
-      "cwd": "backend",
+      "runtimeArgs": ["run_backend.py"],
       "port": 8000
     }
   ]

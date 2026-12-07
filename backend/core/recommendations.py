@@ -18,6 +18,12 @@ from core.errors import log_failure
 
 # ── Phase 1: PDF → Text ──────────────────────────────────────────────────────
 
+# About 300 pages of text. Every 1,000 characters of the context document costs one
+# embedding call during Initialise, so this is also a cap of 1,000 such calls per study.
+MAX_CONTEXT_CHARS = 1_000_000
+MAX_CONTEXT_PAGES = 500
+
+
 def convert_pdf_to_txt():
     from storage.files import list_studies
     from pdfminer.high_level import extract_text
@@ -27,8 +33,8 @@ def convert_pdf_to_txt():
         txt_path = Path(f"input/{study}/context.txt")
         if pdf_path.exists() and not txt_path.exists():
             try:
-                text = extract_text(str(pdf_path))
-                txt_path.write_text(text, encoding="utf-8")
+                text = extract_text(str(pdf_path), maxpages=MAX_CONTEXT_PAGES)
+                txt_path.write_text(text[:MAX_CONTEXT_CHARS], encoding="utf-8")
             except Exception as e:
                 log_failure("pdf_conversion", e)
 

@@ -12,4 +12,11 @@ export default defineConfig({
   tanstackStart: {
     server: { entry: "server" },
   },
+  vite: {
+    // `npm run dev` answers on this computer only. The shared config's default ("::")
+    // answers on every network the computer is on. Dockerfile.frontend sets
+    // MHT_FRONTEND_HOST=0.0.0.0, which it needs inside the container; compose then
+    // publishes that port on 127.0.0.1 only.
+    server: { host: process.env.MHT_FRONTEND_HOST || "127.0.0.1" },
+  },
 });

@@ -2,6 +2,8 @@ import re
 from pathlib import Path
 from contextlib import asynccontextmanager
 from fastapi import FastAPI, Request
+from fastapi.exception_handlers import request_validation_exception_handler
+from fastapi.exceptions import RequestValidationError
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse, PlainTextResponse
 from starlette.datastructures import Headers
@@ -10,13 +12,14 @@ from starlette.middleware.trustedhost import TrustedHostMiddleware
 from routers import codebook, studies, initialise, mappings, download, ai_config, afpo, eval_report
 from core.afpo_lookup import refresh_ontology
 from core.eval_logger import log_hardware_profile
+from core.errors import start_log_file, stop_log_file
 from storage.db import init_db
 
 
 @asynccontextmanager
 async def lifespan(app: FastAPI):
-    for d in ["input", "results", "logs"]:
-        Path(d).mkdir(exist_ok=True)
+    Path("input").mkdir(exist_ok=True)
+    log_file = start_log_file()
     init_db()
     log_hardware_profile()  # no-op unless EVAL_BUILD is set
     # Best-effort and async — refresh_ontology() already catches network/parse
@@ -24,10 +27,27 @@ async def lifespan(app: FastAPI):
     # (rather than a blocking call) keeps the event loop free for other
     # startup work instead of freezing on a slow network for its timeout.
     await refresh_ontology()
-    yield
+    try:
+        yield
+    finally:
+        stop_log_file(log_file)
 
 
 app = FastAPI(title="Metadata Harmonisation API", lifespan=lifespan)
+
+
+@app.exception_handler(RequestValidationError)
+async def plain_message_for_text_that_is_too_long(request: Request, exc: RequestValidationError):
+    """A length limit is the one refusal a researcher meets while typing, so it gets a
+    sentence. The refused text is not sent back. Every other refusal keeps FastAPI's shape."""
+    errors = exc.errors()
+    if errors and all(e.get("type") == "string_too_long" for e in errors):
+        sentences = [
+            "Too long: %s can be at most %d characters." % (str(e["loc"][-1]).replace("_", " "), e["ctx"]["max_length"])
+            for e in errors
+        ]
+        return JSONResponse(status_code=422, content={"detail": " ".join(sentences)})
+    return await request_validation_exception_handler(request, exc)
 
 ALLOWED_ORIGINS = [
     "http://localhost:5173",

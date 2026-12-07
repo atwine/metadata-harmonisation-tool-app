@@ -16,7 +16,9 @@
 # build; it only activates because of the two environment variables below.
 services:
   ollama:
-    image: ollama/ollama:latest
+    # Pinned to an exact version and checksum so every install runs the same Ollama.
+    # Kept the same as docker-compose.hub.yml (tests/test_eval_compose_matches_main.py).
+    image: ollama/ollama:0.40.21@sha256:8079c3b9ed3c128e1eb2f5f59157f5ad895b7050eb8a9fcd4c06f496b282c3fd
     entrypoint:
       - /bin/sh
       - -c
@@ -40,11 +42,22 @@ services:
       OLLAMA_DEFAULT_EMBEDDING_MODEL: nomic-embed-text
     volumes:
       - ollama_data:/root/.ollama
+    # Ready means both models are downloaded, so the app does not open before Initialise
+    # can work. The first download can take a long time: failures in the first 60 minutes
+    # are not counted.
     healthcheck:
-      test: ["CMD", "ollama", "list"]
+      test:
+        - CMD-SHELL
+        - >-
+          chat="$${OLLAMA_DEFAULT_CHAT_MODEL:-llama3.2:3b}";
+          embedding="$${OLLAMA_DEFAULT_EMBEDDING_MODEL:-nomic-embed-text}";
+          names="$$(ollama list | awk 'NR>1 {print $$1}')";
+          echo "$$names" | grep -qxF -e "$$chat" -e "$$chat:latest" &&
+          echo "$$names" | grep -qxF -e "$$embedding" -e "$$embedding:latest"
       interval: 5s
       timeout: 5s
       retries: 60
+      start_period: 60m
     restart: unless-stopped
 
   backend:

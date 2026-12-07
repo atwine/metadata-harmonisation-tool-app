@@ -1,0 +1,17 @@
+After the fixes: tests from 19-before-review-fixes.txt and 20-before-freeze-and-ready-check.txt
+
+..................                                                       [100%]
+18 passed in 7.25s
+
+Ollama ready check as Docker reads it from docker-compose.hub.yml, run in a throwaway
+container of the pinned image ollama/ollama:0.40.21 with no network (measured 2026-12-07).
+The store held nomic-embed-text:latest and llama3.2:3b.
+
+  both models named as downloaded:                     exit 0 (ready)
+  embedding model named with :latest:                  exit 0 (ready)
+  shorter name nomic-embed (not downloaded):           exit 1 (not ready; passed before)
+  llama3x2:3b (the dot matched any character before):  exit 1 (not ready; passed before)
+  llama3.2 without a tag (only :3b is downloaded):     exit 1 (not ready)
+  empty store:                                         exit 1 (not ready)
+
+Not measured: a first start with a real download from an empty volume.

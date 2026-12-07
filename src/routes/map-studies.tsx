@@ -39,6 +39,9 @@ const MARKINGS = [
 
 type Marking = (typeof MARKINGS)[number]["label"];
 
+// The server refuses notes and transformation text longer than this.
+const MAX_TEXT_LENGTH = 500;
+
 // AfPO population/ethnicity ontology mapping — triggered when the mapped
 // codebook variable name suggests population/ethnicity data (matches the
 // reference app's trigger exactly).
@@ -124,8 +127,7 @@ function MapStudiesPage() {
   const [afpoGapEdits, setAfpoGapEdits] = useState<Record<string, string>>({});
   const [afpoSubmittedGaps, setAfpoSubmittedGaps] = useState<Set<string>>(new Set());
   type AfpoGithubCheckState =
-    | { status: "checking" }
-    | (GithubCheckResponse & { checkedTerm: string });
+    { status: "checking" } | (GithubCheckResponse & { checkedTerm: string });
   const [afpoGithubCheck, setAfpoGithubCheck] = useState<Record<string, AfpoGithubCheckState>>({});
   // Terms where a recheck confirmed no matching GitHub issue actually exists,
   // so the local "already submitted" flag was cleared — lets the row fall
@@ -136,7 +138,16 @@ function MapStudiesPage() {
 
   const study = currentStudy ?? "";
 
-  const { data: studies = [] } = useStudies();
+  const { data: studies = [], isSuccess: studiesLoaded } = useStudies();
+
+  // A study that was deleted (or never existed) must not stay selected: every
+  // request for it would fail.
+  useEffect(() => {
+    if (studiesLoaded && currentStudy && !studies.some((s) => s.name === currentStudy)) {
+      setCurrentStudy(null);
+      setSelectedVar("");
+    }
+  }, [studiesLoaded, studies, currentStudy, setCurrentStudy]);
   const { data: mappingsData, refetch: refetchMappings } = useMappings(
     study,
     statusFilter === "All" ? undefined : statusFilter,
@@ -835,8 +846,11 @@ function MapStudiesPage() {
                   value={notes}
                   onChange={(e) => setNotes(e.target.value)}
                   placeholder="Optional notes about this mapping..."
+                  maxLength={MAX_TEXT_LENGTH}
+                  aria-describedby="notes-count"
                   className="h-9 w-full px-3 rounded-md border bg-surface text-base"
                 />
+                <CharacterCount id="notes-count" length={notes.length} />
               </div>
 
               {/* AfPO population/ethnicity mapping — only when the matched codebook
@@ -1191,25 +1205,30 @@ function MapStudiesPage() {
                         </>
                       )}
                       <Field label={transformType === "Direct" ? "Expression:" : "Mapping:"}>
-                        <input
-                          value={expression}
-                          onChange={(e) => {
-                            setExpression(e.target.value);
-                            setPreview(null);
-                            setExprValidation(null);
-                          }}
-                          onBlur={() => {
-                            if (expression && transformType === "Direct") {
-                              void handleValidateExpr();
+                        <div>
+                          <input
+                            value={expression}
+                            onChange={(e) => {
+                              setExpression(e.target.value);
+                              setPreview(null);
+                              setExprValidation(null);
+                            }}
+                            onBlur={() => {
+                              if (expression && transformType === "Direct") {
+                                void handleValidateExpr();
+                              }
+                            }}
+                            placeholder={
+                              transformType === "Direct"
+                                ? "e.g. x/12"
+                                : '{"1": "Male", "2": "Female"}'
                             }
-                          }}
-                          placeholder={
-                            transformType === "Direct"
-                              ? "e.g. x/12"
-                              : '{"1": "Male", "2": "Female"}'
-                          }
-                          className="h-8 w-full px-2 rounded-md border bg-surface text-sm font-mono"
-                        />
+                            maxLength={MAX_TEXT_LENGTH}
+                            aria-describedby="expression-count"
+                            className="h-8 w-full px-2 rounded-md border bg-surface text-sm font-mono"
+                          />
+                          <CharacterCount id="expression-count" length={expression.length} />
+                        </div>
                       </Field>
                       <div className="flex items-center gap-2">
                         <button
@@ -1333,6 +1352,14 @@ function MapStudiesPage() {
         </div>
       )}
     </div>
+  );
+}
+
+function CharacterCount({ id, length }: { id: string; length: number }) {
+  return (
+    <p id={id} className="mt-1 text-xs text-text-secondary text-right">
+      {length} / {MAX_TEXT_LENGTH}
+    </p>
   );
 }
 

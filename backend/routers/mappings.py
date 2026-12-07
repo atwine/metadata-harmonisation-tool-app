@@ -41,6 +41,9 @@ from storage.files import sanitise_study_name
 
 router = APIRouter()
 
+# A preview is for looking at: one very long result per row would make a huge reply.
+MAX_PREVIEW_CHARS = 1000
+
 MARKING_OPTIONS = [
     "To do",
     "Successfully mapped",
@@ -79,6 +82,58 @@ def _none(val) -> Optional[str]:
         return None
     s = str(val).strip()
     return s if s and s not in ("nan", "None") else None
+
+
+def _confidence(distance) -> int:
+    """How sure the AI was, from 0 to 100: a distance of 0 is a perfect match."""
+    return max(0, min(100, round((1 - float(distance)) * 100)))
+
+
+def _confidence_of(chosen: Optional[str], names: list, distances: list) -> Optional[str]:
+    """The confidence of the chosen name, or None when the AI did not suggest it."""
+    for name, distance in zip(names, distances):
+        if str(name) == chosen:
+            return str(_confidence(distance))
+    return None
+
+
+def _codebook_names_by_description() -> dict[str, str]:
+    """The recommendation lists hold codebook descriptions; a mapping stores the variable name."""
+    cb_path = Path("input/target_variables.csv")
+    if not cb_path.exists():
+        return {}
+    try:
+        cb_df = pd.read_csv(cb_path)
+    except Exception:
+        return {}
+    return {str(r.get("description", "")): str(r.get("variable_name", "")) for _, r in cb_df.iterrows()}
+
+
+def _chosen_confidences(study_name: str, variable_name: str, body: MappingUpdateRequest) -> dict:
+    """Looked up from the recommendations Initialise wrote, never taken from the request."""
+    found = {"confidence": None, "patient_id_confidence": None, "date_confidence": None}
+    recs_path = Path("input") / study_name / "dataset_variables_with_PID_date_recommendations.csv"
+    if not recs_path.exists():
+        return found
+    try:
+        recs_df = pd.read_csv(recs_path)
+        rows = recs_df[recs_df["variable_name"].astype(str) == variable_name]
+        if rows.empty:
+            return found
+        row = rows.iloc[0]
+        by_description = _codebook_names_by_description()
+        targets = [by_description.get(str(d), str(d)) for d in _parse_list(row.get("target_recommendations"))]
+        return {
+            "confidence": _confidence_of(body.codebook_var, targets, _parse_list(row.get("target_distances"))),
+            "patient_id_confidence": _confidence_of(
+                body.patient_id_var, _parse_list(row.get("PID_recommendations")), _parse_list(row.get("PID_distances"))),
+            "date_confidence": _confidence_of(
+                body.date_var, _parse_list(row.get("date_recommendations")), _parse_list(row.get("date_distances"))),
+        }
+    except Exception as e:
+        # The suggestions file is the user's to edit or damage; the mapping is still saved.
+        log_failure("saved confidence", e)
+        return found
 
 
 def _parse_list(val) -> list:
@@ -212,24 +267,14 @@ async def get_variable_detail(study_name: str, variable_name: str):
             pass
 
     # Codebook description → variable_name lookup
-    desc_to_var: dict[str, str] = {}
-    cb_path = Path("input/target_variables.csv")
-    if cb_path.exists():
-        try:
-            cb_df = pd.read_csv(cb_path)
-            for _, cb_row in cb_df.iterrows():
-                desc_to_var[str(cb_row.get("description", ""))] = str(
-                    cb_row.get("variable_name", "")
-                )
-        except Exception:
-            pass
+    desc_to_var = _codebook_names_by_description()
 
     # Build recommendations list (top 10)
     target_recs  = _parse_list(row.get("target_recommendations"))
     target_dists = _parse_list(row.get("target_distances"))
     recommendations: list[RecommendationItem] = []
     for desc, dist in zip(target_recs[:10], target_dists[:10]):
-        confidence   = max(0, min(100, round((1 - float(dist)) * 100)))
+        confidence   = _confidence(dist)
         var_for_rec  = desc_to_var.get(str(desc), str(desc))
         recommendations.append(
             RecommendationItem(
@@ -245,7 +290,7 @@ async def get_variable_detail(study_name: str, variable_name: str):
     pid_recommendations: list[PIDRecommendationItem] = [
         PIDRecommendationItem(
             variable_name=str(v),
-            confidence=max(0, min(100, round((1 - float(d)) * 100))),
+            confidence=_confidence(d),
         )
         for v, d in zip(pid_recs[:5], pid_dists[:5])
     ]
@@ -256,7 +301,7 @@ async def get_variable_detail(study_name: str, variable_name: str):
     date_recommendations: list[PIDRecommendationItem] = [
         PIDRecommendationItem(
             variable_name=str(v),
-            confidence=max(0, min(100, round((1 - float(d)) * 100))),
+            confidence=_confidence(d),
         )
         for v, d in zip(date_recs[:5], date_dists[:5])
     ]
@@ -298,7 +343,11 @@ async def save_mapping(
     _ensure_initialised(study_name)
 
     prev_row = db.get_mapping(study_name, variable_name)
-    previous = _row_to_record(prev_row).model_dump() if prev_row is not None else None
+    if prev_row is None:
+        # Every variable of the study got a row in _ensure_initialised, so no row means
+        # the name in the address is not one of this study's variables.
+        raise HTTPException(404, f"Variable '{variable_name}' not found")
+    previous = _row_to_record(prev_row).model_dump()
 
     # AfPO results are only recomputed when the frontend actually re-ran the
     # lookup in this request. If the field is omitted (e.g. the user reopened
@@ -314,10 +363,11 @@ async def save_mapping(
         else (previous["afpo_values_gaps"] if previous and previous.get("afpo_values_gaps") else json.dumps([]))
     )
 
+    chosen = _chosen_confidences(study_name, variable_name, body)
     new_record = {
         "study_var":                   variable_name,
         "codebook_var":                body.codebook_var,
-        "confidence":                  None,
+        "confidence":                  chosen["confidence"],
         "notes":                       body.notes[:500] if body.notes else None,
         "marked":                      body.marked,
         "transformation_instructions": (
@@ -329,9 +379,9 @@ async def save_mapping(
         "source_dtype":                body.source_dtype,
         "target_dtype":                body.target_dtype,
         "patient_id_var":              body.patient_id_var,
-        "patient_id_confidence":       None,
+        "patient_id_confidence":       chosen["patient_id_confidence"],
         "date_var":                    body.date_var,
-        "date_confidence":             None,
+        "date_confidence":             chosen["date_confidence"],
         "afpo_values_mapped":          afpo_values_mapped,
         "afpo_values_gaps":            afpo_values_gaps,
     }
@@ -353,7 +403,7 @@ def _write_audit(
     t_hash  = hashlib.sha256(t_instr.encode()).hexdigest() if t_instr else None
 
     db.append_audit({
-        "timestamp": datetime.datetime.now(datetime.timezone.utc).isoformat() + "Z",
+        "timestamp": datetime.datetime.now(datetime.timezone.utc).isoformat(),
         "study":     study_name,
         "study_var": variable_name,
         "operator":  body.operator_name,
@@ -420,7 +470,7 @@ async def preview_transformation(body: TransformationPreviewRequest):
                 else:
                     preview.append(
                         TransformationPreviewItem(
-                            original=str(val), transformed=str(result)
+                            original=str(val), transformed=str(result)[:MAX_PREVIEW_CHARS]
                         )
                     )
             except Exception:

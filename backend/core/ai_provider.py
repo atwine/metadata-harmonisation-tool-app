@@ -6,7 +6,8 @@ Rate limiting: only for paid online providers (OpenAI/Anthropic/Azure) — a 60
 req/min sliding window that WAITS for a free slot instead of failing. Servers
 you run yourself (Ollama/vLLM) are never limited.
 Retry: exponential backoff, 3 attempts.
-Embedding cache: module-level dict (reset on process restart).
+Embedding cache: module-level dict keyed by provider, server, model and text
+(reset on process restart, oldest entries dropped past EMBED_CACHE_MAX).
 """
 from __future__ import annotations
 import time
@@ -29,6 +30,11 @@ class AIProviderError(Exception):
 _METERED_PROVIDERS = frozenset({AIProvider.OPENAI, AIProvider.ANTHROPIC, AIProvider.AZURE_OPENAI})
 
 
+# One 768-number vector held as a Python list takes about 25 KB (measured), so 5,000
+# entries is roughly 125 MB; larger models use two to four times that.
+EMBED_CACHE_MAX = 5_000
+
+
 class SlotResult(NamedTuple):
     connected: bool
     message: str
@@ -36,7 +42,8 @@ class SlotResult(NamedTuple):
 
 class AIProviderWrapper:
     # Module-level cache — shared across all instances in the same process.
-    _EMBED_CACHE: dict[str, list[float]] = {}
+    _EMBED_CACHE: dict[tuple, list[float]] = {}
+    _EMBED_CACHE_LOCK = threading.Lock()
 
     def __init__(self, config):
         """config is an AIConfig Pydantic model with `.chat` and optional `.embedding` slots."""
@@ -119,11 +126,7 @@ class AIProviderWrapper:
             return response["message"]["content"].strip()
 
         elif provider in (AIProvider.OPENAI, AIProvider.AZURE_OPENAI, AIProvider.VLLM):
-            model = (
-                self.chat_config.azure_deployment
-                if provider == AIProvider.AZURE_OPENAI and self.chat_config.azure_deployment
-                else self.chat_config.model
-            )
+            model = _resolved_model(self.chat_config)
             response = client.chat.completions.create(
                 model=model, messages=messages, max_tokens=200
             )
@@ -148,27 +151,46 @@ class AIProviderWrapper:
 
     # ── embeddings ───────────────────────────────────────────────────────────
 
+    def _cache_key(self, text: str) -> tuple:
+        """Vectors from different models are not comparable, so the model is part of the key."""
+        cfg = self.embedding_config
+        if cfg is None:
+            return (None, None, None, text)
+        return (cfg.provider.value, cfg.base_url, _resolved_model(cfg), text)
+
+    def _cache_get(self, text: str) -> list[float] | None:
+        with self._EMBED_CACHE_LOCK:
+            return self._EMBED_CACHE.get(self._cache_key(text))
+
+    def _cache_put(self, text: str, vector: list[float]) -> None:
+        with self._EMBED_CACHE_LOCK:
+            self._EMBED_CACHE[self._cache_key(text)] = vector
+            while len(self._EMBED_CACHE) > EMBED_CACHE_MAX:
+                self._EMBED_CACHE.pop(next(iter(self._EMBED_CACHE)))
+
     def generate_embedding(self, text: str) -> list[float]:
-        if text in self._EMBED_CACHE:
-            return self._EMBED_CACHE[text]
+        cached = self._cache_get(text)
+        if cached is not None:
+            return cached
         provider = self.embedding_config.provider if self.embedding_config else None
         result = self._retry(provider, self._do_embed_single, text)
-        self._EMBED_CACHE[text] = result
+        self._cache_put(text, result)
         return result
 
     def generate_embeddings_batch(self, texts: list[str]) -> list[list[float]]:
         """Single API call for OpenAI/Azure/vLLM; per-item loop for Ollama."""
-        uncached = [t for t in texts if t not in self._EMBED_CACHE]
+        found = {t: self._cache_get(t) for t in dict.fromkeys(texts)}
+        uncached = [t for t, v in found.items() if v is None]
         if uncached:
             provider = self.embedding_config.provider if self.embedding_config else None
             if provider in (AIProvider.OPENAI, AIProvider.AZURE_OPENAI, AIProvider.VLLM):
                 embeddings = self._retry(provider, self._do_embed_batch_openai, uncached)
-                for t, emb in zip(uncached, embeddings):
-                    self._EMBED_CACHE[t] = emb
             else:
-                for t in uncached:
-                    self._EMBED_CACHE[t] = self._retry(provider, self._do_embed_single, t)
-        return [self._EMBED_CACHE[t] for t in texts]
+                embeddings = [self._retry(provider, self._do_embed_single, t) for t in uncached]
+            for t, emb in zip(uncached, embeddings):
+                found[t] = emb
+                self._cache_put(t, emb)
+        return [found[t] for t in texts]
 
     def _do_embed_single(self, text: str) -> list[float]:
         client   = self._get_embed_client()
@@ -182,7 +204,7 @@ class AIProviderWrapper:
 
         elif provider in (AIProvider.OPENAI, AIProvider.AZURE_OPENAI, AIProvider.VLLM):
             response = client.embeddings.create(
-                model=self.embedding_config.model, input=[text]
+                model=_resolved_model(self.embedding_config), input=[text]
             )
             return response.data[0].embedding
 
@@ -197,7 +219,7 @@ class AIProviderWrapper:
     def _do_embed_batch_openai(self, texts: list[str]) -> list[list[float]]:
         client   = self._get_embed_client()
         response = client.embeddings.create(
-            model=self.embedding_config.model, input=texts
+            model=_resolved_model(self.embedding_config), input=texts
         )
         return [e.embedding for e in response.data]
 
@@ -266,6 +288,13 @@ class AIProviderWrapper:
         except Exception as e:
             log_failure("ai connection test", e)
             return SlotResult(False, ai_error_message(e))
+
+
+def _resolved_model(cfg: ModelConfig) -> str:
+    """Azure addresses a model by the account's own deployment name, not the base model name."""
+    if cfg.provider == AIProvider.AZURE_OPENAI and cfg.azure_deployment:
+        return cfg.azure_deployment
+    return cfg.model
 
 
 def extract_ollama_names(items) -> list[str]:

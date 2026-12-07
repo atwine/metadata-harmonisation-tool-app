@@ -9,7 +9,8 @@ RUN apt-get update \
     && rm -rf /var/lib/apt/lists/*
 
 COPY backend/requirements.txt .
-RUN pip install --no-cache-dir -r requirements.txt
+# --require-hashes: pip refuses any file whose checksum is not the one in requirements.txt.
+RUN pip install --no-cache-dir --require-hashes -r requirements.txt
 
 COPY backend/ ./backend/
 COPY data/ ./data/
@@ -31,4 +32,4 @@ EXPOSE 8000
 # nosemgrep: dockerfile.security.missing-user-entrypoint.missing-user-entrypoint
 ENTRYPOINT ["/usr/local/bin/backend-entrypoint.sh"]
 # nosemgrep: dockerfile.security.missing-user.missing-user
-CMD ["python", "-m", "uvicorn", "main:app", "--app-dir", "backend", "--host", "0.0.0.0", "--port", "8000"]
+CMD ["python", "-m", "uvicorn", "main:app", "--app-dir", "backend", "--host", "0.0.0.0", "--port", "8000", "--ws", "none"]

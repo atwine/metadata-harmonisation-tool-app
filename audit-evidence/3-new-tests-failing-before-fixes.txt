@@ -1,0 +1,29 @@
+ERROR    uvicorn.error:errors.py:25 failure in initialise/recommendations: FileNotFoundError
+ERROR    uvicorn.error:errors.py:25 failure in ai connection test: APIConnectionError
+FAILED tests/test_ai_keys_and_embeddings.py::test_openai_keys_in_use_today_are_accepted[sk-proj-Ab1_-Ab1_-Ab1_-Ab1_-Ab1_-Ab1_-Ab1_-Ab1_-Ab1_-Ab1_-]
+FAILED tests/test_ai_keys_and_embeddings.py::test_openai_keys_in_use_today_are_accepted[sk-svcacct-Zz9-_Zz9-_Zz9-_Zz9-_Zz9-_Zz9-_Zz9-_Zz9-_Zz9-_Zz9-_Zz9-_Zz9-_]
+FAILED tests/test_ai_keys_and_embeddings.py::test_azure_keys_old_and_new_are_accepted[A1b2C3d4A1b2C3d4A1b2C3d4A1b2C3d4A1b2C3d4A1b2C3d4A1b2C3d4A1b2C3d4A1b2C3d4A1b2C3d4JQQJ]
+FAILED tests/test_ai_keys_and_embeddings.py::test_pattern_shown_to_the_page_accepts_a_project_key
+FAILED tests/test_ai_keys_and_embeddings.py::test_azure_embedding_uses_the_deployment_name
+FAILED tests/test_ai_keys_and_embeddings.py::test_switching_embedding_model_does_not_reuse_the_other_models_vectors
+FAILED tests/test_ai_keys_and_embeddings.py::test_cache_stops_growing
+FAILED tests/test_resource_limits.py::test_formula_cannot_build_a_huge_text
+FAILED tests/test_resource_limits.py::test_text_repeat_over_the_limit_counts_as_an_error
+FAILED tests/test_resource_limits.py::test_oversized_request_fields_are_refused[/api/mappings/validate-expression-body0]
+FAILED tests/test_resource_limits.py::test_oversized_request_fields_are_refused[/api/mappings/preview-transformation-body1]
+FAILED tests/test_resource_limits.py::test_oversized_request_fields_are_refused[/api/mappings/preview-transformation-body2]
+FAILED tests/test_resource_limits.py::test_oversized_request_fields_are_refused[/api/initialise/run-body3]
+FAILED tests/test_resource_limits.py::test_oversized_request_fields_are_refused[/api/ai-config/test-body4]
+FAILED tests/test_resource_limits.py::test_oversized_request_fields_are_refused[/api/ai-config/test-body5]
+FAILED tests/test_resource_limits.py::test_upload_over_the_limit_is_refused_without_reading_it_all
+FAILED tests/test_resource_limits.py::test_context_text_is_cut_to_the_limit
+FAILED tests/test_resource_limits.py::test_second_initialise_is_refused_while_one_runs
+FAILED tests/test_description_prompt_safety.py::test_system_message_always_carries_the_safety_rule_even_with_a_custom_prompt
+FAILED tests/test_description_prompt_safety.py::test_file_text_is_wrapped_as_data_and_cannot_close_its_own_wrapper
+FAILED tests/test_description_prompt_safety.py::test_very_long_variable_name_is_cut
+FAILED tests/test_description_prompt_safety.py::test_ai_answers_are_not_fed_back_as_trusted_examples
+FAILED tests/test_description_prompt_safety.py::test_ai_answer_is_stored_as_one_short_plain_line
+FAILED tests/test_description_prompt_safety.py::test_when_every_ai_call_fails_the_run_fails
+FAILED tests/test_study_data_rules.py::test_saving_a_mapping_for_a_variable_the_study_does_not_have_is_refused
+FAILED tests/test_study_data_rules.py::test_deleting_a_study_keeps_the_record_of_terms_already_sent_to_github
+26 failed, 21 passed, 1 warning in 35.56s

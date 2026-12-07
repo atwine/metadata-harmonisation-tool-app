@@ -1,0 +1,5 @@
+AFTER the fix, new tests:
+4 passed in 5.76s
+
+Report line now written for the example (F known; S, S, N not):
+3 value(s) of age are not in the lookup table and were left empty (not counted as errors): "S" (2 rows), "N" (1 row)

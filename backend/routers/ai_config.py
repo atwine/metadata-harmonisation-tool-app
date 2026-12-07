@@ -2,7 +2,7 @@ from fastapi import APIRouter, Header, Query
 
 from core.ai_provider import extract_ollama_names
 from core.errors import ai_error_message, log_failure
-from core.config import OLLAMA_BASE_URL, OLLAMA_DEFAULT_CHAT_MODEL, OLLAMA_DEFAULT_EMBEDDING_MODEL
+from core.config import OLLAMA_BASE_URL, OLLAMA_DEFAULT_CHAT_MODEL, OLLAMA_DEFAULT_EMBEDDING_MODEL, ollama_client, openai_compat_client
 from models.schemas import AIConfig, AITestResponse, OllamaModelsResponse, ProviderInfo, SlotTestResult
 
 router = APIRouter()
@@ -30,7 +30,7 @@ PROVIDERS: list[ProviderInfo] = [
         id="openai",
         name="OpenAI",
         requires_api_key=True,
-        api_key_pattern="sk-[A-Za-z0-9]{20,}",
+        api_key_pattern="sk-[A-Za-z0-9_-]{20,}",
         supports_embeddings=True,
         default_chat_model="gpt-4o-mini",
         default_embedding_model="text-embedding-3-small",
@@ -62,8 +62,10 @@ async def get_providers():
     return PROVIDERS
 
 
+# The two routes below wait for an AI server, so they are plain functions: FastAPI runs
+# those on a worker thread, and the rest of the app keeps answering while they wait.
 @router.post("/test", response_model=AITestResponse)
-async def test_connection(config: AIConfig):
+def test_connection(config: AIConfig):
     from core.ai_provider import AIProviderWrapper
     try:
         wrapper = AIProviderWrapper(config)
@@ -90,8 +92,10 @@ async def test_connection(config: AIConfig):
     )
 
 
-@router.get("/models", response_model=OllamaModelsResponse)
-async def list_models(
+# POST, not GET: the app refuses POST from other websites, so a page elsewhere cannot make
+# the app wait on an address of its choosing.
+@router.post("/models", response_model=OllamaModelsResponse)
+def list_models(
     provider: str = Query(...),
     base_url: str = Query(""),
     api_key: str = Header("", alias="X-Api-Key"),
@@ -99,21 +103,15 @@ async def list_models(
     """Lists available models for a live-fetchable provider (Ollama, vLLM)."""
     try:
         if provider == "ollama":
-            import ollama
-            client = ollama.Client(host=base_url or OLLAMA_BASE_URL)
+            client = ollama_client(base_url or OLLAMA_BASE_URL)
             resp   = client.list()
             items  = resp.get("models") if isinstance(resp, dict) else getattr(resp, "models", None) or []
             return OllamaModelsResponse(models=sorted(extract_ollama_names(items)))
 
         elif provider == "vllm":
-            from core.config import normalise_openai_compat_base_url
-            import openai
             if not base_url.strip():
                 return OllamaModelsResponse(models=[])
-            client = openai.OpenAI(
-                api_key=api_key or "not-needed",
-                base_url=normalise_openai_compat_base_url(base_url),
-            )
+            client = openai_compat_client(base_url, api_key)
             resp = client.models.list()
             return OllamaModelsResponse(models=sorted(m.id for m in resp.data))
 

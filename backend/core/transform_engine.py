@@ -5,7 +5,9 @@ and download.py): per study, the ZIP contains original_data.csv, {study}_transfo
 mapping_summary.csv and validation_report.txt/summary.txt — not just the transformed CSV.
 """
 from __future__ import annotations
+import collections
 import io
+import json
 import zipfile
 from pathlib import Path
 
@@ -15,6 +17,7 @@ import pandas as pd
 from core.transformation_utils import direct_convert, categorical_convert
 from core.errors import log_failure
 from storage import db
+from storage.files import neutralise_formulas
 
 
 def apply_transformations(studies: list[str]) -> tuple[bytes, list[dict]]:
@@ -103,6 +106,7 @@ def _transform_study(study: str) -> dict:
 
         results_col: list = []
         errors = 0
+        not_in_table: collections.Counter = collections.Counter()
         has_instr = isinstance(t_instr, str) and t_instr.strip()
 
         if not has_instr:
@@ -119,7 +123,10 @@ def _transform_study(study: str) -> dict:
                 elif t_type == "Direct":
                     results_col.append(direct_convert(val, str(t_instr), src_dtype, tgt_dtype))
                 elif t_type == "Categorical":
-                    results_col.append(categorical_convert(val, str(t_instr)))
+                    result = categorical_convert(val, str(t_instr))
+                    if isinstance(result, float) and np.isnan(result):
+                        not_in_table[str(val)] += 1
+                    results_col.append(result)
                 else:
                     warnings.append(f"Unknown transformation type for {study_var}: {t_type}; copied through.")
                     results_col.append(val)
@@ -131,6 +138,8 @@ def _transform_study(study: str) -> dict:
             warnings.append(
                 f"{errors} value(s) of {study_var} could not be converted and were left empty (counted as errors)."
             )
+        if not_in_table:
+            warnings.append(_not_in_table_warning(study_var, not_in_table))
         output_cols[col_name] = results_col
         col_owner[col_name] = study_var
         metrics.append({
@@ -176,9 +185,30 @@ def _transform_study(study: str) -> dict:
     files = {
         "original_data.csv": source_df.to_csv(index=False),
         f"{study}_transformed.csv": transformed_df.to_csv(index=False),
-        "mapping_summary.csv": mapping_df[summary_cols].to_csv(index=False),
+        "mapping_summary.csv": neutralise_formulas(mapping_df[summary_cols]).to_csv(index=False),
         "validation_report.txt": "\n".join(validation_lines),
         "summary.txt": "\n".join(summary_lines),
     }
 
     return {"study": study, "status": "ok", "metrics": metrics, "files": files}
+
+
+MAX_MISSING_LISTED = 10
+MAX_MISSING_CHARS = 50
+
+
+def _not_in_table_warning(study_var: str, not_in_table: collections.Counter) -> str:
+    """One report line naming the values a lookup table did not know. They are left empty
+    and are not counted as errors, the same as in the downloadable script."""
+    by_count = sorted(not_in_table.items(), key=lambda kv: (-kv[1], kv[0]))
+    listed = ", ".join(
+        "%s (%d row%s)" % (json.dumps(value[:MAX_MISSING_CHARS]), rows, "" if rows == 1 else "s")
+        for value, rows in by_count[:MAX_MISSING_LISTED]
+    )
+    more = len(by_count) - MAX_MISSING_LISTED
+    if more > 0:
+        listed += ", and %d more distinct value(s)" % more
+    return (
+        f"{sum(not_in_table.values())} value(s) of {study_var} are not in the lookup table "
+        f"and were left empty (not counted as errors): {listed}"
+    )

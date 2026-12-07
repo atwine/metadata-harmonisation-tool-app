@@ -1,4 +1,5 @@
-"""Clear Workspace empties input/, results/ and logs/ but keeps the folders themselves.
+"""Clear Workspace empties input/ and results/ but keeps the folders themselves.
+The error log in logs/ is kept (see test_error_log_file.py).
 
 In Docker those folders are mounted from the host, so deleting the folder (rather than
 its contents) fails with "Device or resource busy" and leaves a half-cleared workspace.
@@ -17,7 +18,7 @@ from routers import initialise  # noqa: E402
 from storage import db  # noqa: E402
 
 ORIGIN = {"Origin": "http://localhost:8080"}
-FOLDERS = ["input", "results", "logs"]
+FOLDERS = ["input", "results"]
 
 
 @pytest.fixture

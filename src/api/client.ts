@@ -262,10 +262,15 @@ export const api = {
   getProviders: (): Promise<ProviderInfo[]> => get("/api/ai-config/providers"),
   testConnection: (config: AIConfig): Promise<AITestResponse> =>
     post("/api/ai-config/test", config),
-  getProviderModels: (provider: string, baseUrl?: string, apiKey?: string): Promise<{ models: string[] }> => {
+  getProviderModels: async (provider: string, baseUrl?: string, apiKey?: string): Promise<{ models: string[] }> => {
     const params = new URLSearchParams({ provider });
     if (baseUrl) params.set("base_url", baseUrl);
-    return get(`/api/ai-config/models?${params.toString()}`, apiKey ? { "X-Api-Key": apiKey } : undefined);
+    const r = await fetch(`${BASE}/api/ai-config/models?${params.toString()}`, {
+      method: "POST",
+      headers: apiKey ? { "X-Api-Key": apiKey } : {},
+    });
+    if (!r.ok) throw new Error(await extractErrorMessage(r));
+    return r.json();
   },
 
   // Initialise

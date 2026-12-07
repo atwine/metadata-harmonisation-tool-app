@@ -8,20 +8,38 @@ import operator as op
 
 import numpy as np
 
+# Same limit as the exported script (script_template.py), so both give the same result.
+MAX_RESULT_CHARS = 1_000_000
+# A saved formula is at most 500 characters (MappingUpdateRequest), so nothing longer is real.
+MAX_EXPRESSION_CHARS = 500
+
+
+def checked_mul(a, b):
+    """a * b, but refuses text repeated to more than MAX_RESULT_CHARS before building it."""
+    for text, count in ((a, b), (b, a)):
+        if isinstance(text, str) and isinstance(count, int) and len(text) * max(count, 0) > MAX_RESULT_CHARS:
+            raise ValueError(f"Result longer than {MAX_RESULT_CHARS} characters")
+    return a * b
+
 
 class SafeEvaluator:
     _BINOPS = {
         ast.Add:  op.add,
         ast.Sub:  op.sub,
-        ast.Mult: op.mul,
+        ast.Mult: checked_mul,
         ast.Div:  op.truediv,
     }
     _UNARYOPS = {ast.USub: op.neg}
     _ALLOWED_NAMES = {"x"}
 
     def eval_expression(self, expr: str, context: dict):
+        if len(expr) > MAX_EXPRESSION_CHARS:
+            raise ValueError(f"Expression is longer than {MAX_EXPRESSION_CHARS} characters")
         tree = ast.parse(expr, mode="eval")
-        return self._eval_node(tree.body, context)
+        result = self._eval_node(tree.body, context)
+        if isinstance(result, str) and len(result) > MAX_RESULT_CHARS:
+            raise ValueError(f"Result longer than {MAX_RESULT_CHARS} characters")
+        return result
 
     def _eval_node(self, node, context):
         if isinstance(node, ast.BinOp):
@@ -44,6 +62,10 @@ class SafeEvaluator:
                 raise ValueError(f"Name not allowed: {node.id}. Only 'x' is permitted.")
             return context[node.id]
         if isinstance(node, ast.Constant):
+            # type() and not isinstance(): True and False are ints to Python, and bytes
+            # can be repeated like text without passing through the text length check.
+            if type(node.value) not in (int, float, str):
+                raise ValueError("Only numbers and text are allowed in an expression.")
             return node.value
         raise ValueError(f"Unsupported expression node: {type(node).__name__}")
 

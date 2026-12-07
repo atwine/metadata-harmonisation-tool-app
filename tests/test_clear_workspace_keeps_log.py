@@ -2,7 +2,8 @@
 
 logs/benchmark_log.jsonl feeds the "Submit Report" summary, and its hardware line is
 written once at startup, so deleting it would lose data that cannot be recreated
-without a restart. Everything else in logs/ is still cleared.
+without a restart. Since 0.8.26 Clear Workspace leaves the whole logs/ folder alone
+(the error log lives there too), so the performance log is kept with it.
 """
 
 import sys
@@ -40,7 +41,7 @@ def test_performance_log_survives_clear_workspace(client, tmp_path):
     assert (tmp_path / "logs" / "benchmark_log.jsonl").read_text() == '{"event": "hardware_profile"}\n'
 
 
-def test_everything_else_is_still_cleared(client, tmp_path):
+def test_study_files_are_still_cleared_and_other_logs_are_kept(client, tmp_path):
     client.post("/api/initialise/clear-workspace", headers=ORIGIN)
-    assert not (tmp_path / "logs" / "other.log").exists()
+    assert (tmp_path / "logs" / "other.log").exists()
     assert list((tmp_path / "input").iterdir()) == []

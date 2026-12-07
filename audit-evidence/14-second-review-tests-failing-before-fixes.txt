@@ -1,0 +1,5 @@
+FAILED tests/test_ai_base_url_rules.py::test_a_space_left_by_copy_and_paste_is_ignored[https://myres.openai.azure.com/ ]
+FAILED tests/test_ai_base_url_rules.py::test_a_space_left_by_copy_and_paste_is_ignored[ http://localhost:11434]
+FAILED tests/test_ai_base_url_rules.py::test_a_space_left_by_copy_and_paste_is_ignored[http://localhost:11434\n]
+FAILED tests/test_ai_base_url_rules.py::test_the_address_vllm_prints_at_startup_gets_a_helpful_refusal
+4 failed, 32 passed in 10.65s

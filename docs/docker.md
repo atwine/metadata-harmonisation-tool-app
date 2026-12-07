@@ -1,8 +1,10 @@
 # Running via Docker Compose
 
 This is the packaged way to run the app for a non-technical end user, without installing
-Python, Node, or Ollama separately. Everything runs locally — no data leaves the machine,
-and no shared/hosted AI backend is used.
+Python, Node, or Ollama separately. Everything runs locally and, with the bundled Ollama,
+no data leaves the machine. Only if you choose an online AI provider (OpenAI, Anthropic or
+Azure OpenAI) in AI Configuration are variable names, descriptions and excerpts of your
+context document sent to that company; the app warns you when you pick one.
 
 ## Requirements
 
@@ -54,6 +56,10 @@ The first run will:
 2. Pull the `ollama/ollama` image.
 3. Start Ollama, then download the chat model (`llama3.2:3b`) and embedding model
    (`nomic-embed-text`) into a persistent volume — this step is the slow part (several GB).
+
+The app starts only when both models are downloaded. If that takes more than about an
+hour, `docker compose up` stops waiting: run the same command again and the download
+carries on where it was.
 
 Once you see `[ollama-entrypoint] models ready — serving.` in the logs, open:
 
@@ -180,9 +186,12 @@ rather not use the bundled Ollama.
 
 ## Troubleshooting
 
-- **"AI not connected yet" / connection fails right after `up`**: the model pull can take
-  several minutes on first run. Check `docker compose logs ollama` — wait for
-  "models ready — serving."
+- **Something went wrong and you want to report it**: send the file
+  `./harmonisation-data/logs/app.log` (manual install: `logs/app.log`). It holds the time,
+  the step that failed and the kind of error, not your data. Clear Workspace keeps it.
+- **The app does not open right after `up`**: on the first run the app waits until both
+  models are downloaded, which can take a long time. Check `docker compose logs ollama` and
+  wait for "models ready — serving." If `up` gave up after about an hour, run it again.
 - **Permission errors writing to `./harmonisation-data/` on Linux**: the backend container
   starts as root only to fix the ownership of these folders, then runs the app as an
   ordinary user. A folder you already own keeps its owner and the app runs as you. A folder
