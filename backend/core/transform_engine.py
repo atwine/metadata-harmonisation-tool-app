@@ -12,7 +12,7 @@ from pathlib import Path
 import numpy as np
 import pandas as pd
 
-from core.transformation_utils import direct_convert, categorical_convert, dtype_cast
+from core.transformation_utils import direct_convert, categorical_convert
 from core.errors import log_failure
 from storage import db
 
@@ -114,18 +114,23 @@ def _transform_study(study: str) -> dict:
                     results_col.append(np.nan)
                     continue
                 if not has_instr:
-                    results_col.append(dtype_cast(val, tgt_dtype))
+                    # No formula means no change: the value is copied as it is.
+                    results_col.append(val)
                 elif t_type == "Direct":
                     results_col.append(direct_convert(val, str(t_instr), src_dtype, tgt_dtype))
                 elif t_type == "Categorical":
                     results_col.append(categorical_convert(val, str(t_instr)))
                 else:
                     warnings.append(f"Unknown transformation type for {study_var}: {t_type}; copied through.")
-                    results_col.append(dtype_cast(val, tgt_dtype))
+                    results_col.append(val)
             except Exception:
                 results_col.append(np.nan)
                 errors += 1
 
+        if errors:
+            warnings.append(
+                f"{errors} value(s) of {study_var} could not be converted and were left empty (counted as errors)."
+            )
         output_cols[col_name] = results_col
         col_owner[col_name] = study_var
         metrics.append({

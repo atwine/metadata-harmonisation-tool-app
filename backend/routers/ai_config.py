@@ -24,7 +24,7 @@ PROVIDERS: list[ProviderInfo] = [
         requires_api_key=False,
         requires_base_url=True,
         supports_embeddings=True,
-        note="OpenAI-compatible server. Point at the host, e.g. http://10.35.50.41:8000 — /v1 is added automatically.",
+        note="OpenAI-compatible server. Point at the host, e.g. http://192.0.2.10:8000 — /v1 is added automatically.",
     ),
     ProviderInfo(
         id="openai",
