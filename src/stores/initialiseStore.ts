@@ -8,15 +8,16 @@ export const DEFAULT_PROMPT =
 
 export interface LogLine {
   text: string;
-  type: "info" | "ok" | "running" | "error";
+  type: "info" | "ok" | "running" | "warning" | "error";
 }
 
-export type RunResult = "idle" | "success" | "error";
+export type RunResult = "idle" | "success" | "warning" | "error";
 
 const LOG_TYPE_BY_STATUS: Record<string, LogLine["type"]> = {
   done: "ok",
   error: "error",
   running: "running",
+  warning: "warning",
 };
 
 interface InitialiseState {
@@ -55,6 +56,7 @@ export const useInitialiseStore = create<InitialiseState>((set, get) => ({
     const appendLog = (line: LogLine) => set((s) => ({ log: [...s.log, line] }));
     set({ running: true, runResult: "idle", log: [] });
     let sawError = false;
+    let sawWarning = false;
     let sawComplete = false;
 
     const body = {
@@ -105,6 +107,7 @@ export const useInitialiseStore = create<InitialiseState>((set, get) => ({
             };
             const type = LOG_TYPE_BY_STATUS[ev.status] ?? "info";
             if (type === "error") sawError = true;
+            if (type === "warning") sawWarning = true;
             if (ev.step === "complete" && ev.status === "done") sawComplete = true;
             appendLog({ text: ev.message, type });
           } catch {
@@ -116,7 +119,10 @@ export const useInitialiseStore = create<InitialiseState>((set, get) => ({
       appendLog({ text: `Connection error: ${String(err)}`, type: "error" });
       sawError = true;
     } finally {
-      set({ running: false, runResult: sawError || !sawComplete ? "error" : "success" });
+      set({
+        running: false,
+        runResult: sawError || !sawComplete ? "error" : sawWarning ? "warning" : "success",
+      });
       void queryClient.invalidateQueries({ queryKey: QUERY_KEYS.initialiseStatus });
     }
   },

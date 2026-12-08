@@ -238,20 +238,56 @@ def ontology_status() -> dict:
     }
 
 
+# A value with more words than this is a sentence, not a population name, and is
+# not searched word by word.
+MAX_WORDS_FOR_WORD_MATCH = 3
+
+
 def lookup(value: str) -> Optional[AfpoTerm]:
     """Look up a population/ethnicity value against the AfPO ontology.
 
-    Strategy: exact match (case-insensitive) -> fuzzy match via rapidfuzz
-    (WRatio, score_cutoff=85) -> None (gap).
+    Strategy: exact match (case-insensitive) -> a misspelling of a whole name
+    (rapidfuzz ratio over the whole value, 85 or more) -> one whole word of the
+    value is a known name ("Luo tribe") -> None (gap).
+
+    The whole value is compared on purpose. The previous scorer (WRatio) gave 90
+    to any short text found inside a longer name, so codes and placeholders
+    ("X", "unk", "oth") came back as real populations.
     """
     normalised = value.lower().strip()
 
     if normalised in lookup_table:
-        result = dict(lookup_table[normalised])
-        result["matched_via"] = "exact" if normalised == result["canonical_name"].lower() else "synonym"
-        result["matched_term"] = value
-        result["confidence"] = 100
-        return result  # type: ignore[return-value]
+        return _matched(lookup_table[normalised], value, normalised, 100, None)
+
+    try:
+        from rapidfuzz import process, fuzz
+        best = process.extractOne(
+            normalised,
+            lookup_table.keys(),
+            scorer=fuzz.ratio,
+            score_cutoff=85,
+        )
+        if best:
+            matched_key, score, _ = best
+            return _matched(lookup_table[matched_key], value, matched_key, int(score), "fuzzy")
+    except ImportError:
+        pass
+
+    words = re.findall(r"[^\W_]+(?:['-][^\W_]+)*", normalised)
+    if 1 < len(words) <= MAX_WORDS_FOR_WORD_MATCH:
+        for word in words:
+            if word in lookup_table:
+                return _matched(lookup_table[word], value, word, 90, "word")
+
+    return None
+
+
+def _matched(term: AfpoTerm, value: str, key: str, confidence: int, via: Optional[str]) -> AfpoTerm:
+    result = dict(term)
+    result["matched_via"] = via or ("exact" if key == result["canonical_name"].lower() else "synonym")
+    result["matched_term"] = value
+    result["confidence"] = confidence
+    return result  # type: ignore[return-value]
 
     try:
         from rapidfuzz import process, fuzz

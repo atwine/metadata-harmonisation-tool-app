@@ -1,6 +1,7 @@
 """
 Phase 2: AI description generation for study variables that have blank descriptions.
-Variables that already have descriptions are skipped (unless force_rerun=True).
+Variables that already have descriptions in the uploaded file are always kept; every run,
+forced or not, writes the AI descriptions for the blank ones again.
 AI-generated descriptions are prefixed with * to distinguish them from human-provided ones.
 """
 from __future__ import annotations
@@ -77,7 +78,6 @@ def build_prompt(
 def generate_descriptions(
     ai_config,
     init_prompt: str = DEFAULT_INIT_PROMPT,
-    force_rerun: bool = False,
     progress_cb: Optional[Callable[[str], None]] = None,
 ):
     from storage.files import list_studies
@@ -93,7 +93,6 @@ def generate_descriptions(
             embed_fn=embed_fn,
             chat_fn=chat_fn,
             init_prompt=init_prompt,
-            force_rerun=force_rerun,
             progress_cb=progress_cb,
         )
 
@@ -103,7 +102,6 @@ def _generate_study_descriptions(
     embed_fn: Callable,
     chat_fn: Callable,
     init_prompt: str,
-    force_rerun: bool,
     progress_cb: Optional[Callable[[str], None]],
 ):
     from core.recommendations import MAX_CONTEXT_CHARS, get_relevant_context, split_text
@@ -123,13 +121,12 @@ def _generate_study_descriptions(
     )
     to_do = df.index[needs_desc].tolist()
 
-    if not to_do and not force_rerun:
+    # to_do comes from the uploaded file, so a run (forced or not) redoes the AI's own
+    # descriptions and never replaces one the researcher wrote.
+    if not to_do:
         # All descriptions present — copy the file so Phase 3 can proceed.
         df.to_csv(auto_path, index=False)
         return
-
-    if force_rerun:
-        to_do = df.index.tolist()
 
     # Build PDF context chunks
     txt_path = Path(f"input/{study}/context.txt")

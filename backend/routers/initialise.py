@@ -23,6 +23,14 @@ _RUN_LOCK = threading.Lock()
 ALREADY_RUNNING = "The recommendation engine is already running. Wait for it to finish."
 
 
+IDENTICAL_EMBEDDINGS = (
+    "Warning: the embedding model gave %d different texts exactly the same result, so the "
+    "suggestions will be close to random. Choose another embedding model in AI Configuration, "
+    "or download this one again (for Ollama: ollama pull nomic-embed-text), then run again "
+    "with Force re-run ticked."
+)
+
+
 def emit(step: str, status: str, message: str) -> str:
     return f"data: {json.dumps({'step': step, 'status': status, 'message': message})}\n\n"
 
@@ -75,7 +83,7 @@ async def _run_phases(body: InitialiseRequest, in_thread):
     yield emit("descriptions", "running", "Generating variable descriptions...")
     try:
         await in_thread(
-            _run_descriptions, body.ai_config, body.init_prompt, body.force_rerun
+            _run_descriptions, body.ai_config, body.init_prompt
         )
         yield emit("descriptions", "done", "Descriptions generated.")
     except Exception as e:
@@ -86,8 +94,10 @@ async def _run_phases(body: InitialiseRequest, in_thread):
     # Phase 3 — Embeddings
     yield emit("embeddings", "running", "Generating embeddings...")
     try:
-        await in_thread(_run_embeddings, body.ai_config, body.force_rerun)
+        shared = await in_thread(_run_embeddings, body.ai_config, body.force_rerun)
         yield emit("embeddings", "done", "Embeddings complete.")
+        if shared:
+            yield emit("embeddings", "warning", IDENTICAL_EMBEDDINGS % shared)
     except Exception as e:
         log_failure("initialise/embeddings", e)
         yield emit("embeddings", "error", f"Embedding failed. {ai_error_message(e)}")
@@ -123,14 +133,14 @@ def _run_pdf_conversion():
     convert_pdf_to_txt()
 
 
-def _run_descriptions(ai_config, init_prompt: str, force_rerun: bool):
+def _run_descriptions(ai_config, init_prompt: str):
     from core.descriptions import generate_descriptions
-    generate_descriptions(ai_config, init_prompt, force_rerun)
+    generate_descriptions(ai_config, init_prompt)
 
 
-def _run_embeddings(ai_config, force_rerun: bool):
+def _run_embeddings(ai_config, force_rerun: bool) -> int:
     from core.recommendations import get_embeddings
-    get_embeddings(ai_config, force_rerun)
+    return get_embeddings(ai_config, force_rerun)
 
 
 def _run_recommendations(force_rerun: bool):

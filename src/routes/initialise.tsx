@@ -280,7 +280,7 @@ function InitialisePage() {
               }}
               className="rounded"
             />
-            Force re-run (overwrite existing results)
+            Force re-run (redo the AI's work; descriptions from your files are kept)
           </label>
 
           <div className="mt-6">
@@ -360,12 +360,20 @@ function InitialisePage() {
                       ? "text-green-400"
                       : l.type === "error"
                         ? "text-red-400"
-                        : l.type === "running"
-                          ? "text-yellow-300"
-                          : "text-white"
+                        : l.type === "warning"
+                          ? "text-orange-300"
+                          : l.type === "running"
+                            ? "text-yellow-300"
+                            : "text-white"
                   }
                 >
-                  {l.type === "ok" ? "[✓] " : l.type === "error" ? "[✗] " : "[→] "}
+                  {l.type === "ok"
+                    ? "[✓] "
+                    : l.type === "error"
+                      ? "[✗] "
+                      : l.type === "warning"
+                        ? "[!] "
+                        : "[→] "}
                   {l.text}
                 </div>
               ))
@@ -379,18 +387,24 @@ function InitialisePage() {
               className={`mt-3 rounded-md p-4 flex items-start gap-3 border border-l-4 ${
                 runResult === "success"
                   ? "bg-success-light border-l-success"
-                  : "bg-danger-light border-l-danger"
+                  : runResult === "warning"
+                    ? "bg-accent-light border-l-accent"
+                    : "bg-danger-light border-l-danger"
               }`}
             >
               {runResult === "success" ? (
                 <CheckCircle2 className="size-5 text-success mt-0.5" />
+              ) : runResult === "warning" ? (
+                <AlertTriangle className="size-5 text-accent mt-0.5" />
               ) : (
                 <XCircle className="size-5 text-danger mt-0.5" />
               )}
               <div className="text-base font-medium">
                 {runResult === "success"
                   ? "Recommendation engine finished successfully. You can head to Map Studies."
-                  : "Recommendation engine failed — see the error above for details."}
+                  : runResult === "warning"
+                    ? "Recommendation engine finished, but with a warning — read the [!] line above before using the suggestions."
+                    : "Recommendation engine failed — see the error above for details."}
               </div>
             </div>
           )}

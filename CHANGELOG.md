@@ -2,6 +2,25 @@
 
 All notable changes to this project are documented here. Format loosely follows [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 
+## [Unreleased]
+
+### Fixed
+- **The app works when opened at `http://127.0.0.1:8080`.** `npm run dev` prints that address, but the backend only accepted pages at `http://localhost`, so every save failed with "Failed to fetch" and lists stayed empty. Pages at `localhost`, `127.0.0.1` and `[::1]` on any port (or none) are now accepted. Other websites are still refused.
+- **A refused study upload leaves nothing behind.** The variables file was saved before the example CSV and PDF were checked, so a bad PDF left a half-made study that showed as Uploaded. Every file is now checked first, and the study is saved in one step.
+- **A study name already in use is refused.** Uploading again under the same name replaced the old variables file, even when the upload then failed. The app now says the name is taken; delete the old study first to replace it. Names that differ only in capitals (`Cohort` and `cohort`) count as the same name.
+- **A study name cannot start with `_`.** The study list hides such folders, so the study could never be seen or deleted.
+- **A bad PDF gets a plain message:** "The context document is not a PDF file." instead of "bad magic bytes".
+- **The exported script refuses the same formulas as the app.** A formula using `True`, `False`, `None` or bytes (for example `x + True`) was refused by the app but gave a number in the script.
+- **Test Connection can always be reached.** The AI Configuration panel did not shrink, so on a short screen (and on the testing build, with its banner) Test Connection sat below the bottom of the window and Initialise could not be started. The panel now shrinks and scrolls inside the sidebar.
+- **The AfPO lookup no longer guesses from codes and placeholders.** A single letter or a short placeholder found inside any longer name scored 90%, so "X" became Tsonga and "unk" became Yalunka, and those codes were saved. A guess now needs the whole value to be close to a name (a misspelling such as "Yorub"), or one whole word of it to be a known name ("Luo tribe"). Exact names and synonyms match as before.
+- **The AfPO switch is remembered when the page reloads.** It used to switch itself off, so Map Studies asked for it again and the testing build stopped asking its AfPO question.
+- **Initialise warns when the embedding model is broken.** If the model gives different texts exactly the same result (seen with `nomic-embed-text` on Ollama 0.15.1, where "Date" and "Time" came out identical), the log shows a warning, the finish banner turns amber, and the suggestions should not be trusted until the model is changed or downloaded again.
+- **"Force re-run" keeps the descriptions you wrote.** It used to replace every description, including the ones in your uploaded file, with AI text. It now only redoes the descriptions the AI wrote.
+- **Formula results no longer show computer rounding noise.** `78.6 * 2.2046` gave `173.28155999999998`; results are now rounded to 15 significant digits, the same in the preview, the downloaded data and the exported script. Whole numbers are never rounded, so long IDs keep every digit.
+- **A refused formula says why in plain words**, for example "Only + - * / can be used for sums in a formula." instead of "Operator not allowed: Pow".
+- **The save message names the variable** ("Saved wt_kg."). After saving, the page moves to the next variable, where a bare "Saved successfully." read as if that one were saved.
+- **Sample data repaired.** An old find-and-replace had changed `intersex` to `integerersex`, `HANCESTRO` to `HANCEstringO` and `groupb_strep_infection` to `groupb_stringep_infection` in `example_data/target_variables.csv`. The sample variable lists no longer start with an unnamed index column.
+
 ## [0.8.26] — 2026-12-07
 
 ### Security
