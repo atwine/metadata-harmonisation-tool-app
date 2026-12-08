@@ -22,7 +22,7 @@ is logged in.
 
 | Role | Who they are | Scope |
 |---|---|---|
-| local | the researcher, using the tool's own pages (served from `localhost`) on the computer running it | all |
+| local | the researcher, using the tool's own pages (served from `localhost`, `127.0.0.1` or `[::1]` on the app's ports) on the computer running it | all |
 | website | any other website open in the researcher's browser, sending requests to `localhost` in the background | none |
 | network | another device on the same network (Wi-Fi, lab LAN), or anyone on the internet if the port is forwarded | none |
 
@@ -32,9 +32,12 @@ How the app tells them apart:
   `127.0.0.1` only, so other devices can't connect at all. There is no
   setting that changes this.
 - **website** is kept out by checking each request. A state-changing request
-  (POST, PUT, PATCH, DELETE) must come from one of the tool's own `localhost`
-  origins, and every request must be addressed to `localhost` or
-  `127.0.0.1` (the `Host` header), which stops DNS rebinding. Both checks answer 403.
+  (POST, PUT, PATCH, DELETE) must come from one of the tool's own pages: an
+  `Origin` of `http://localhost`, `http://127.0.0.1` or `http://[::1]` on one of the
+  app's ports (8080, 5173, 4173 or 8788). A page from any other web server on the
+  same computer counts as a website. Every request must also be addressed to
+  `localhost`, `127.0.0.1` or `::1` (the `Host` header), which stops DNS rebinding.
+  Both checks answer 403.
 
 ## 3. Permission grid
 

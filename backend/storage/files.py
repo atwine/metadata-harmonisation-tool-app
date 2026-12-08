@@ -63,6 +63,38 @@ def save_study(name: str, files: dict[str, bytes]) -> None:
         shutil.rmtree(staging, ignore_errors=True)
 
 
+MAX_STUDY_NAME_CHARS = 100
+# Names Windows cannot use for a folder. Refused on every system, so a workspace can
+# move between computers.
+_RESERVED_NAMES = {"con", "prn", "aux", "nul"} | {f"{d}{n}" for d in ("com", "lpt") for n in [*range(1, 10), "¹", "²", "³"]}
+
+
+def check_new_study_name(name: str) -> None:
+    """Rules for a new study's name, on top of sanitise_study_name. Only new names are
+    checked, so a study that already exists under such a name can still be opened and deleted."""
+    if len(name) > MAX_STUDY_NAME_CHARS:
+        raise ValueError(f"A study name can be at most {MAX_STUDY_NAME_CHARS} characters.")
+    if name.lower() in _RESERVED_NAMES:
+        raise ValueError(f"{name} cannot be used as a study name, because Windows reserves it. Choose another name.")
+
+
+def study_name_in_use(raw: str) -> str:
+    """The name of the study that raw refers to, as its folder is spelt: upload treats
+    Cohort and cohort as one study, so every other route must find the same one.
+    A name with no matching folder comes back sanitised and unchanged.
+    Raises ValueError for a name sanitise_study_name refuses."""
+    clean = sanitise_study_name(raw)
+    root = Path("input")
+    if not root.is_dir():
+        return clean
+    folders = [p.name for p in root.iterdir() if p.is_dir()]
+    # An exact spelling wins: older versions allowed Cohort and cohort side by side on
+    # Linux, and a request for one must never reach the other. Files are never studies.
+    if clean in folders:
+        return clean
+    return next((name for name in folders if name.lower() == clean.lower()), clean)
+
+
 def sanitise_study_name(raw: str) -> str:
     clean = re.sub(r"[^\w\s\-]", "", raw).strip()
     clean = re.sub(r"\s+", "_", clean)

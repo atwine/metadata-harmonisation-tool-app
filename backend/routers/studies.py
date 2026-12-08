@@ -10,6 +10,7 @@ from models.schemas import Study, StudyUploadResponse
 from storage import db
 from storage.files import (
     StudyNameTaken,
+    check_new_study_name,
     existing_study_named,
     get_study_status,
     list_studies,
@@ -17,6 +18,7 @@ from storage.files import (
     read_csv_robust,
     sanitise_study_name,
     save_study,
+    study_name_in_use,
     validate_pdf_magic,
 )
 from core.validation import validate_study_variables_df
@@ -35,6 +37,7 @@ async def upload_study(
 ):
     try:
         study_name = sanitise_study_name(study_title)
+        check_new_study_name(study_name)
     except ValueError as e:
         raise HTTPException(400, str(e))
     taken = existing_study_named(study_name)
@@ -131,16 +134,17 @@ async def list_studies_endpoint():
 @router.delete("/{study_name}")
 async def delete_study(study_name: str):
     try:
-        safe_name = sanitise_study_name(study_name)
+        safe_name = study_name_in_use(study_name)
     except ValueError as e:
         raise HTTPException(400, str(e))
 
-    # sanitise_study_name has already checked the name stays inside input/.
+    # study_name_in_use has already checked the name stays inside input/.
     # A link is removed as a link, never followed into the folder it points at.
     study_dir = Path("input") / safe_name
     if study_dir.is_symlink():
         study_dir.unlink()
-    elif study_dir.exists():
+    elif study_dir.is_dir():
+        # Only a folder is a study: a file that happens to share the name is left alone.
         shutil.rmtree(study_dir)
 
     db.delete_study_data(safe_name)

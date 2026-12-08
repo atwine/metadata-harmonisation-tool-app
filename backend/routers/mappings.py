@@ -37,7 +37,7 @@ from models.schemas import (
     VariableDetailResponse,
 )
 from storage import db
-from storage.files import sanitise_study_name
+from storage.files import study_name_in_use
 
 router = APIRouter()
 
@@ -178,7 +178,7 @@ async def get_mappings(
     study_name: str, status: Optional[str] = Query(None)
 ):
     try:
-        study_name = sanitise_study_name(study_name)
+        study_name = study_name_in_use(study_name)
     except ValueError as e:
         raise HTTPException(400, str(e))
 
@@ -224,7 +224,7 @@ async def get_mappings(
 @router.get("/{study_name}/variable/{variable_name}", response_model=VariableDetailResponse)
 async def get_variable_detail(study_name: str, variable_name: str):
     try:
-        study_name = sanitise_study_name(study_name)
+        study_name = study_name_in_use(study_name)
     except ValueError as e:
         raise HTTPException(400, str(e))
 
@@ -336,7 +336,7 @@ async def save_mapping(
     study_name: str, variable_name: str, body: MappingUpdateRequest
 ):
     try:
-        study_name = sanitise_study_name(study_name)
+        study_name = study_name_in_use(study_name)
     except ValueError as e:
         raise HTTPException(400, str(e))
 
@@ -422,7 +422,7 @@ def _write_audit(
 @router.put("/{study_name}/variable/{variable_name}/reopen")
 async def reopen_mapping(study_name: str, variable_name: str):
     try:
-        study_name = sanitise_study_name(study_name)
+        study_name = study_name_in_use(study_name)
     except ValueError as e:
         raise HTTPException(400, str(e))
 
@@ -437,7 +437,7 @@ async def reopen_mapping(study_name: str, variable_name: str):
 @router.get("/{study_name}/audit")
 async def get_audit(study_name: str, n: int = Query(10, ge=1, le=100)):
     try:
-        study_name = sanitise_study_name(study_name)
+        study_name = study_name_in_use(study_name)
     except ValueError as e:
         raise HTTPException(400, str(e))
 

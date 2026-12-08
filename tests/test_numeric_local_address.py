@@ -1,20 +1,15 @@
-"""The app opened at 127.0.0.1 or [::1] is the same computer as localhost.
+"""The app's own pages may save and read, under any of this computer's three names.
 
-`npm run dev` prints http://127.0.0.1:8080, so a page opened there must be
-able to save and read. Other sites, and look-alike addresses, stay refused.
+`npm run dev` prints http://127.0.0.1:8080, so a page opened there must be able to
+save and read. Only the app's own ports count: a page served by some other web
+server on this computer (another dev server, a downloaded HTML file opened through a
+local server) is refused, like any other website. Look-alike addresses stay refused.
 """
 
 import pytest
 
-LOCAL_PAGES = [
-    "http://localhost:8080",
-    "http://127.0.0.1:8080",
-    "http://[::1]:8080",
-    "http://127.0.0.1:5173",
-    # Browsers leave port 80 out of the Origin header.
-    "http://localhost",
-    "http://127.0.0.1",
-]
+APP_PORTS = [8080, 5173, 4173, 8788]
+LOCAL_PAGES = [f"http://{host}:{port}" for host in ("localhost", "127.0.0.1", "[::1]") for port in APP_PORTS]
 NOT_LOCAL = [
     "https://evil.example",
     "http://127.0.0.1.evil.example:8080",
@@ -23,8 +18,14 @@ NOT_LOCAL = [
     "https://127.0.0.1:8080",
     "http://127.0.0.1:",
     "null",
+    # Other web servers on this computer are not the app.
+    "http://localhost",
+    "http://127.0.0.1",
+    "http://localhost:3000",
+    "http://127.0.0.1:9999",
+    "http://[::1]:8000",
+    "http://localhost:80800",
 ]
-
 
 @pytest.mark.parametrize("origin", LOCAL_PAGES)
 def test_a_page_on_this_computer_can_save(app_client, origin):
