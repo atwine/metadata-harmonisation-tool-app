@@ -60,9 +60,9 @@ The output CSV was identical, cell for cell, to the app's own `CH_SIB_transforme
 
 ```
 Smoking Status,Weight lb,Age,Participant ID
-Former,173.28155999999998,64,FAKE2190
-Smoker,178.13168000000002,40,FAKE5126
-Never,146.60590000000002,55,FAKE4118
+Former,173.28156,64,FAKE2190
+Smoker,178.13168,40,FAKE5126
+Never,146.6059,55,FAKE4118
 ```
 
 The columns are named after the codebook variables, in the same order as the app's transformed CSV.
