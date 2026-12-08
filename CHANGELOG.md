@@ -4,11 +4,17 @@ All notable changes to this project are documented here. Format loosely follows 
 
 ## [0.8.27] — 2026-12-08
 
+### Security
+- **Only the app's own pages may save or read.** The backend accepted pages from any port on this computer, so a page from another local web server (another developer server, a downloaded web page opened through a local server) counted as the tool and could wipe or read studies. It now accepts only the app's ports (8080, 5173, 4173, 8788), under `localhost`, `127.0.0.1` or `[::1]`. If you run the frontend on another port, saving now fails with 403.
+- **A study name means the same study everywhere.** Upload already treated `Cohort` and `cohort` as one study, but delete, mappings and downloads compared exact names. Deleting `cohort` could leave study `Cohort`'s mappings behind, and a new study with that name inherited them. Every route now finds the study ignoring capitals.
+- **A security audit of the changes in this release was run before it shipped.** It found no vulnerabilities and confirmed that the four open leads from earlier audits are closed. Its hardening notes led to the two entries above and the study-name limits below.
+
 ### Fixed
-- **The app works when opened at `http://127.0.0.1:8080`.** `npm run dev` prints that address, but the backend only accepted pages at `http://localhost`, so every save failed with "Failed to fetch" and lists stayed empty. Pages at `localhost`, `127.0.0.1` and `[::1]` on any port (or none) are now accepted. Other websites are still refused.
+- **The app works when opened at `http://127.0.0.1:8080`.** `npm run dev` prints that address, but the backend only accepted pages at `http://localhost`, so every save failed with "Failed to fetch" and lists stayed empty. Pages at `localhost`, `127.0.0.1` and `[::1]` on the app's ports are now accepted. Other websites are still refused.
 - **A refused study upload leaves nothing behind.** The variables file was saved before the example CSV and PDF were checked, so a bad PDF left a half-made study that showed as Uploaded. Every file is now checked first, and the study is saved in one step.
 - **A study name already in use is refused.** Uploading again under the same name replaced the old variables file, even when the upload then failed. The app now says the name is taken; delete the old study first to replace it. Names that differ only in capitals (`Cohort` and `cohort`) count as the same name.
 - **A study name cannot start with `_`.** The study list hides such folders, so the study could never be seen or deleted.
+- **Names Windows cannot use are refused clearly.** CON, NUL, COM1 and the other reserved names, and names over 100 characters, gave a generic server error. They now get a message saying why. Existing studies are not affected.
 - **A bad PDF gets a plain message:** "The context document is not a PDF file." instead of "bad magic bytes".
 - **The exported script refuses the same formulas as the app.** A formula using `True`, `False`, `None` or bytes (for example `x + True`) was refused by the app but gave a number in the script.
 - **Test Connection can always be reached.** The AI Configuration panel did not shrink, so on a short screen (and on the testing build, with its banner) Test Connection sat below the bottom of the window and Initialise could not be started. The panel now shrinks and scrolls inside the sidebar.

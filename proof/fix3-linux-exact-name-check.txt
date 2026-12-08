@@ -1,0 +1,8 @@
+# Exact-name-first study lookup, checked on Linux (measured 2026-12-08)
+# Run inside atwine/mht-backend:main-05e66ab as uid 10001, no network, new backend code mounted read-only.
+listing order: ['Cohort', 'Other', 'README', 'cohort']
+cohort -> cohort
+Cohort -> Cohort
+COHORT -> Cohort (no exact match: falls back to a case-insensitive folder)
+other  -> Other
+readme -> readme (file ignored)

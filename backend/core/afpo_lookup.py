@@ -288,23 +288,3 @@ def _matched(term: AfpoTerm, value: str, key: str, confidence: int, via: Optiona
     result["matched_term"] = value
     result["confidence"] = confidence
     return result  # type: ignore[return-value]
-
-    try:
-        from rapidfuzz import process, fuzz
-        best = process.extractOne(
-            normalised,
-            lookup_table.keys(),
-            scorer=fuzz.WRatio,
-            score_cutoff=85,
-        )
-        if best:
-            matched_key, score, _ = best
-            result = dict(lookup_table[matched_key])
-            result["matched_via"] = "fuzzy"
-            result["matched_term"] = value
-            result["confidence"] = int(score)
-            return result  # type: ignore[return-value]
-    except ImportError:
-        pass
-
-    return None
