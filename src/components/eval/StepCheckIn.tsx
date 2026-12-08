@@ -106,7 +106,9 @@ export function StepCheckIn({
 
   return (
     <Dialog open={open} onOpenChange={(o) => !o && skip()}>
-      <DialogContent className="max-w-md">
+      {/* An outside click used to close the box and record a skip that never
+          comes back. Only "Skip for now", the close button or Esc skip now. */}
+      <DialogContent className="max-w-md" onInteractOutside={(e) => e.preventDefault()}>
         <DialogHeader>
           <DialogTitle>{title}</DialogTitle>
         </DialogHeader>
@@ -217,7 +219,9 @@ export function StepCheckIn({
           ))}
         </div>
 
-        {visibleQuestions.some((q) => q.type === "text" || (q.type === "yes_no" && q.followUpLabel)) && (
+        {visibleQuestions.some(
+          (q) => q.type === "text" || (q.type === "yes_no" && q.followUpLabel),
+        ) && (
           <p className="text-sm text-text-secondary">
             Anything you type is included in a public GitHub report — please leave out names and
             personal details.
