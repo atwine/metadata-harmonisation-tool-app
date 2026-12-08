@@ -98,20 +98,32 @@ class SafeEvaluator:
         if isinstance(node, ast.BinOp):
             op_fn = self._BINOPS.get(type(node.op))
             if not op_fn:
-                raise ValueError("Operator not allowed: %s. Only +, -, *, / are supported." % type(node.op).__name__)
+                raise ValueError("Only + - * / can be used for sums in a formula.")
             return op_fn(self.eval_node(node.left, context), self.eval_node(node.right, context))
         if isinstance(node, ast.UnaryOp):
             op_fn = self._UNARYOPS.get(type(node.op))
             if not op_fn:
-                raise ValueError("Unary op not allowed: %s" % type(node.op).__name__)
+                raise ValueError("Only a minus sign can go in front of x or a number.")
             return op_fn(self.eval_node(node.operand, context))
         if isinstance(node, ast.Name):
             if node.id not in self._ALLOWED_NAMES:
-                raise ValueError("Name not allowed: %s. Only 'x' is permitted." % node.id)
+                raise ValueError("Only x can stand for the value in a formula, not %s." % node.id)
             return context[node.id]
         if isinstance(node, ast.Constant):
+            # Same rule as the app: True and False are ints to Python, and bytes
+            # can be repeated like text without passing the text length check.
+            if type(node.value) not in (int, float, str):
+                raise ValueError("Only numbers and text are allowed in an expression.")
             return node.value
-        raise ValueError("Unsupported expression node: %s" % type(node).__name__)
+        raise ValueError("Only x, numbers, text in quotes and + - * / are allowed in a formula.")
+
+
+def round_float_noise(x):
+    """A float result rounded to 15 significant digits, as in the app: 173.28155999999998
+    becomes 173.28156. Whole numbers are left alone, so a long ID keeps every digit."""
+    if isinstance(x, float) and math.isfinite(x) and not x.is_integer():
+        return float("%.15g" % x)
+    return x
 
 
 def dtype_cast(x, dtype):
@@ -194,7 +206,7 @@ class Variable:
             result = dtype_cast(x, self.tgt_dtype)
             if isinstance(result, float) and math.isnan(result):
                 raise ValueError("Result cannot be written as %s" % self.tgt_dtype)
-            return result
+            return round_float_noise(result)
         if self.rule == "lookup":
             if self.too_long:
                 return NAN

@@ -1,0 +1,32 @@
+PASSED tests/test_numeric_local_address.py::test_a_page_on_this_computer_can_save[http://localhost:8080]
+PASSED tests/test_numeric_local_address.py::test_a_page_on_this_computer_can_read[http://localhost:8080]
+PASSED tests/test_numeric_local_address.py::test_other_pages_still_cannot_save_or_read[https://evil.example]
+PASSED tests/test_numeric_local_address.py::test_other_pages_still_cannot_save_or_read[http://127.0.0.1.evil.example:8080]
+PASSED tests/test_numeric_local_address.py::test_other_pages_still_cannot_save_or_read[http://localhost.evil.example:8080]
+PASSED tests/test_numeric_local_address.py::test_other_pages_still_cannot_save_or_read[http://127.0.0.2:8080]
+PASSED tests/test_numeric_local_address.py::test_other_pages_still_cannot_save_or_read[https://127.0.0.1:8080]
+PASSED tests/test_numeric_local_address.py::test_other_pages_still_cannot_save_or_read[http://127.0.0.1]
+PASSED tests/test_upload_all_or_nothing.py::test_a_good_upload_saves_every_file
+PASSED tests/test_upload_all_or_nothing.py::test_a_deleted_study_name_can_be_used_again
+FAILED tests/test_numeric_local_address.py::test_a_page_on_this_computer_can_save[http://127.0.0.1:8080]
+FAILED tests/test_numeric_local_address.py::test_a_page_on_this_computer_can_save[http://[::1]:8080]
+FAILED tests/test_numeric_local_address.py::test_a_page_on_this_computer_can_save[http://127.0.0.1:5173]
+FAILED tests/test_numeric_local_address.py::test_a_page_on_this_computer_can_read[http://127.0.0.1:8080]
+FAILED tests/test_numeric_local_address.py::test_a_page_on_this_computer_can_read[http://[::1]:8080]
+FAILED tests/test_numeric_local_address.py::test_a_page_on_this_computer_can_read[http://127.0.0.1:5173]
+FAILED tests/test_upload_all_or_nothing.py::test_a_bad_pdf_leaves_no_study_behind
+FAILED tests/test_upload_all_or_nothing.py::test_a_bad_pdf_message_is_plain
+FAILED tests/test_upload_all_or_nothing.py::test_a_taken_name_is_refused_and_the_old_study_is_untouched
+FAILED tests/test_upload_all_or_nothing.py::test_a_taken_name_with_a_bad_pdf_leaves_the_old_study_untouched
+FAILED tests/test_upload_all_or_nothing.py::test_no_temporary_folder_is_left_or_listed
+FAILED tests/test_script_formula_rules_match.py::test_script_refuses_the_same_formulas_as_the_app
+12 failed, 10 passed in 5.58s
+
+# Second round: tests added after the code/spec review, run before their fix
+FAILED tests/test_numeric_local_address.py::test_a_page_on_this_computer_can_save[http://localhost]
+FAILED tests/test_numeric_local_address.py::test_a_page_on_this_computer_can_save[http://127.0.0.1]
+FAILED tests/test_numeric_local_address.py::test_a_page_on_this_computer_can_read[http://localhost]
+FAILED tests/test_numeric_local_address.py::test_a_page_on_this_computer_can_read[http://127.0.0.1]
+FAILED tests/test_upload_all_or_nothing.py::test_a_name_differing_only_in_capitals_is_refused_and_names_the_existing_study
+FAILED tests/test_upload_all_or_nothing.py::test_a_name_starting_with_underscore_is_refused
+6 failed, 22 passed

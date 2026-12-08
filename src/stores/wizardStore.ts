@@ -1,4 +1,5 @@
 import { create } from "zustand";
+import { createJSONStorage, persist } from "zustand/middleware";
 
 interface WizardState {
   currentStudy: string | null;
@@ -13,13 +14,28 @@ interface WizardState {
   toggleAfpoMapping: () => void;
 }
 
-export const useWizardStore = create<WizardState>((set) => ({
-  currentStudy: null,
-  setCurrentStudy: (s) => set({ currentStudy: s }),
-  relationalModeEnabled: true,
-  toggleRelationalMode: () => set((st) => ({ relationalModeEnabled: !st.relationalModeEnabled })),
-  operatorName: "",
-  setOperatorName: (n) => set({ operatorName: n }),
-  afpoMappingEnabled: false,
-  toggleAfpoMapping: () => set((st) => ({ afpoMappingEnabled: !st.afpoMappingEnabled })),
-}));
+// The AfPO switch is saved in sessionStorage, like the AI settings: a reload
+// used to switch it off silently, so Map Studies asked for it again and the
+// testing build stopped requiring its AfPO check-in.
+export const useWizardStore = create<WizardState>()(
+  persist(
+    (set) => ({
+      currentStudy: null,
+      setCurrentStudy: (s) => set({ currentStudy: s }),
+      relationalModeEnabled: true,
+      toggleRelationalMode: () =>
+        set((st) => ({ relationalModeEnabled: !st.relationalModeEnabled })),
+      operatorName: "",
+      setOperatorName: (n) => set({ operatorName: n }),
+      afpoMappingEnabled: false,
+      toggleAfpoMapping: () => set((st) => ({ afpoMappingEnabled: !st.afpoMappingEnabled })),
+    }),
+    {
+      name: "mht-wizard",
+      storage: createJSONStorage(() => sessionStorage),
+      partialize: (s) => ({ afpoMappingEnabled: s.afpoMappingEnabled }),
+      // Restored by the Sidebar after the first render, so server and client HTML agree.
+      skipHydration: true,
+    },
+  ),
+);

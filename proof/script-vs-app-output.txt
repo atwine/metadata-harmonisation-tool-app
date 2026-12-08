@@ -1,0 +1,33 @@
+# Exported script vs app output, study CH_SIB (measured 2026-12-08)
+
+## App ZIP: CH_SIB_transformed.csv (first 6 lines)
+smoking_status,ethnicity,weight
+Former,X,173.28155999999998
+Smoker,B,178.13168000000002
+Never,A,146.60590000000002
+,K,241.84462000000002
+,O,143.299
+
+## App validation_report.txt
+Validation Report
+=================
+
+- sbsmk: success=10, errors=0
+- ethori_self: success=10, errors=0
+- wt: success=10, errors=0
+
+Total successes: 30
+Total errors: 0
+
+Warnings:
+- No transformation for ethori_self -> ethnicity; copied through.
+## Exported script output (first 6 lines)
+smoking_status,ethnicity,weight
+Former,X,173.28155999999998
+Smoker,B,178.13168000000002
+Never,A,146.60590000000002
+,K,241.84462000000002
+,O,143.299
+
+## Comparison
+Both files: 10 rows x 3 columns; pandas DataFrame.equals -> True

@@ -1,0 +1,5 @@
+>       assert result["pt"] == "patient ID"
+E       AssertionError: assert '*AI text' == 'patient ID'
+PASSED tests/test_force_rerun_keeps_own_descriptions.py::test_force_rerun_writes_the_ai_descriptions_again
+FAILED tests/test_force_rerun_keeps_own_descriptions.py::test_force_rerun_keeps_descriptions_from_the_uploaded_file
+1 failed, 1 passed in 2.26s

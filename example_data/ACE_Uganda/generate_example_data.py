@@ -73,14 +73,15 @@ def gen_row(i: int, start_date: datetime) -> dict:
 
 
 def ensure_variables_table(out_dir: str):
-    # Create dataset_variables.csv matching VARIABLES (with index column like CH_SIB)
+    # Create dataset_variables.csv matching VARIABLES (no index column: the app saved
+    # one back as a stray "Unnamed: 0" column)
     df = pd.DataFrame(
         {
             "variable_name": [name for name, _ in VARIABLES],
             "description": [desc for _, desc in VARIABLES],
         }
     )
-    df.to_csv(os.path.join(out_dir, "dataset_variables.csv"))
+    df.to_csv(os.path.join(out_dir, "dataset_variables.csv"), index=False)
 
 
 def generate(out_dir: str, n_rows: int):

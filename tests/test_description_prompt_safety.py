@@ -40,7 +40,7 @@ def run_study(tmp_path, monkeypatch, chat, rows="variable_name,description\nv1,\
     study = tmp_path / "input" / "PJ"
     study.mkdir(parents=True)
     (study / "dataset_variables.csv").write_text(rows)
-    descriptions._generate_study_descriptions("PJ", lambda t: [0.0], chat, "SYS", False, None)
+    descriptions._generate_study_descriptions("PJ", lambda t: [0.0], chat, "SYS", None)
     return pd.read_csv(study / "dataset_variables_auto_completed.csv")
 
 

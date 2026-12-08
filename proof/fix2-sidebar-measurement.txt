@@ -1,0 +1,12 @@
+# Test Connection reachability (measured in Chrome, 2026-12-08)
+
+## Before (eval build, unchanged Sidebar, window 911 px tall)
+AI panel bottom 992 px and Test Connection at 943-982 px, below the 911 px window.
+Panel already scrolled to its end (scrollTop = max). Button cannot be reached.
+
+## After (this branch; sidebar forced to each height to simulate shorter screens)
+sidebar height | panel height | Test Connection bottom | inside sidebar?
+819 | 411 | 771 | yes
+700 | 292 | 652 | yes
+600 | 192 | 552 | yes
+520 | 112 | 472 | yes
