@@ -2,7 +2,7 @@
 
 All notable changes to this project are documented here. Format loosely follows [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 
-## [Unreleased]
+## [0.8.27] — 2026-12-08
 
 ### Fixed
 - **The app works when opened at `http://127.0.0.1:8080`.** `npm run dev` prints that address, but the backend only accepted pages at `http://localhost`, so every save failed with "Failed to fetch" and lists stayed empty. Pages at `localhost`, `127.0.0.1` and `[::1]` on any port (or none) are now accepted. Other websites are still refused.
