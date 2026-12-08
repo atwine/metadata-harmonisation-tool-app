@@ -5,7 +5,7 @@ The backend is a FastAPI app. These are its main routes.
 | Method | Path | Description |
 |---|---|---|
 | POST | `/api/codebook/upload` | Upload target codebook CSV |
-| POST | `/api/studies/upload` | Upload a study (variables CSV + optional files) |
+| POST | `/api/studies/upload` | Upload a study (variables CSV + optional files). All files are checked before any is saved; a name already in use is refused with 409 |
 | POST | `/api/initialise/run` | Run AI pipeline (SSE stream) |
 | GET | `/api/mappings/{study}` | List variable mappings with progress |
 | GET | `/api/mappings/{study}/variable/{name}` | Variable detail + recommendations |

@@ -11,7 +11,7 @@ from core.script_export import NoMappedVariables, generate_script
 from core.transform_engine import apply_transformations
 from models.schemas import TransformedDataRequest
 from storage import db
-from storage.files import list_studies, neutralise_formulas, sanitise_study_name
+from storage.files import list_studies, neutralise_formulas, study_name_in_use
 
 router = APIRouter()
 
@@ -21,7 +21,7 @@ _CORE_MAPPING_COLS = ["study_var", "codebook_var", "confidence", "notes", "marke
 @router.get("/{study_name}/mapping-csv")
 async def download_mapping_csv(study_name: str):
     try:
-        study_name = sanitise_study_name(study_name)
+        study_name = study_name_in_use(study_name)
     except ValueError as e:
         raise HTTPException(400, str(e))
 
@@ -68,7 +68,7 @@ def download_transform_script(study_name: str):
     A plain def, not async: FastAPI runs it in a worker thread, so building the script for a very
     large study does not freeze every other request."""
     try:
-        study_name = sanitise_study_name(study_name)
+        study_name = study_name_in_use(study_name)
     except ValueError as e:
         raise HTTPException(400, str(e))
 
@@ -100,7 +100,7 @@ async def download_transformed_data(body: TransformedDataRequest):
     safe_studies: list[str] = []
     for s in body.studies:
         try:
-            safe_studies.append(sanitise_study_name(s))
+            safe_studies.append(study_name_in_use(s))
         except ValueError:
             raise HTTPException(400, f"Invalid study name: {s}")
 

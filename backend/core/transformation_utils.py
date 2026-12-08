@@ -45,9 +45,7 @@ class SafeEvaluator:
         if isinstance(node, ast.BinOp):
             op_fn = self._BINOPS.get(type(node.op))
             if not op_fn:
-                raise ValueError(
-                    f"Operator not allowed: {type(node.op).__name__}. Only +, -, *, / are supported."
-                )
+                raise ValueError("Only + - * / can be used for sums in a formula.")
             return op_fn(
                 self._eval_node(node.left, context),
                 self._eval_node(node.right, context),
@@ -55,11 +53,11 @@ class SafeEvaluator:
         if isinstance(node, ast.UnaryOp):
             op_fn = self._UNARYOPS.get(type(node.op))
             if not op_fn:
-                raise ValueError(f"Unary op not allowed: {type(node.op).__name__}")
+                raise ValueError("Only a minus sign can go in front of x or a number.")
             return op_fn(self._eval_node(node.operand, context))
         if isinstance(node, ast.Name):
             if node.id not in self._ALLOWED_NAMES:
-                raise ValueError(f"Name not allowed: {node.id}. Only 'x' is permitted.")
+                raise ValueError(f"Only x can stand for the value in a formula, not {node.id}.")
             return context[node.id]
         if isinstance(node, ast.Constant):
             # type() and not isinstance(): True and False are ints to Python, and bytes
@@ -67,7 +65,7 @@ class SafeEvaluator:
             if type(node.value) not in (int, float, str):
                 raise ValueError("Only numbers and text are allowed in an expression.")
             return node.value
-        raise ValueError(f"Unsupported expression node: {type(node).__name__}")
+        raise ValueError("Only x, numbers, text in quotes and + - * / are allowed in a formula.")
 
 
 def dtype_cast(x, dtype: str):
@@ -96,7 +94,18 @@ def direct_convert(x, expression: str, source_dtype: str, target_dtype: str):
     result = dtype_cast(x, target_dtype)
     if _is_nan(result):
         raise ValueError(f"Result cannot be written as {target_dtype}")
-    return result
+    return round_float_noise(result)
+
+
+def round_float_noise(x):
+    """A float result rounded to 15 significant digits. Computers store 78.6 * 2.2046
+    as 173.28155999999998; this gives 173.28156 and keeps every digit a float holds
+    reliably. Whole numbers are left alone: they carry no rounding noise, and a long
+    ID such as 1234567890123456 would lose its last digit. The exported script does
+    the same, so both give equal output."""
+    if isinstance(x, float) and np.isfinite(x) and not x.is_integer():
+        return float(f"{x:.15g}")
+    return x
 
 
 def categorical_convert(x, mapping_str: str):

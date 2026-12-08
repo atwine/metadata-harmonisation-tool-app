@@ -2,6 +2,8 @@ from __future__ import annotations
 import io
 import os
 import re
+import shutil
+import uuid
 from pathlib import Path
 
 from fastapi import UploadFile
@@ -11,6 +13,7 @@ def list_studies() -> list[str]:
     input_path = Path("input")
     if not input_path.exists():
         return []
+    # Folders starting with "." (save_study's half-written ones) or "_" are not studies.
     return [
         name for name in os.listdir(input_path)
         if (input_path / name).is_dir()
@@ -19,11 +22,86 @@ def list_studies() -> list[str]:
     ]
 
 
+class StudyNameTaken(Exception):
+    def __init__(self, existing: str):
+        super().__init__(existing)
+        self.existing = existing
+
+
+def existing_study_named(name: str) -> str | None:
+    """The folder already holding a study of this name, ignoring capitals, or None.
+    Ignoring capitals everywhere stops Cohort and cohort being two studies on Linux
+    that would collide when the workspace moves to Windows or a Mac."""
+    root = Path("input")
+    if not root.exists():
+        return None
+    return next((p.name for p in root.iterdir() if p.name.lower() == name.lower()), None)
+
+
+def save_study(name: str, files: dict[str, bytes]) -> None:
+    """Saves a new study's files under input/<name>. They are written into a hidden
+    folder that is renamed into place in one step, so the study appears whole or not
+    at all. Raises StudyNameTaken if the name is in use."""
+    root = Path("input")
+    root.mkdir(parents=True, exist_ok=True)
+    taken = existing_study_named(name)
+    if taken:
+        raise StudyNameTaken(taken)
+    staging = root / f".upload-{uuid.uuid4().hex}"
+    try:
+        staging.mkdir()
+        for file_name, content in files.items():
+            (staging / file_name).write_bytes(content)
+        try:
+            staging.rename(root / name)
+        except OSError:
+            taken = existing_study_named(name)
+            if taken:
+                raise StudyNameTaken(taken)
+            raise
+    finally:
+        shutil.rmtree(staging, ignore_errors=True)
+
+
+MAX_STUDY_NAME_CHARS = 100
+# Names Windows cannot use for a folder. Refused on every system, so a workspace can
+# move between computers.
+_RESERVED_NAMES = {"con", "prn", "aux", "nul"} | {f"{d}{n}" for d in ("com", "lpt") for n in [*range(1, 10), "¹", "²", "³"]}
+
+
+def check_new_study_name(name: str) -> None:
+    """Rules for a new study's name, on top of sanitise_study_name. Only new names are
+    checked, so a study that already exists under such a name can still be opened and deleted."""
+    if len(name) > MAX_STUDY_NAME_CHARS:
+        raise ValueError(f"A study name can be at most {MAX_STUDY_NAME_CHARS} characters.")
+    if name.lower() in _RESERVED_NAMES:
+        raise ValueError(f"{name} cannot be used as a study name, because Windows reserves it. Choose another name.")
+
+
+def study_name_in_use(raw: str) -> str:
+    """The name of the study that raw refers to, as its folder is spelt: upload treats
+    Cohort and cohort as one study, so every other route must find the same one.
+    A name with no matching folder comes back sanitised and unchanged.
+    Raises ValueError for a name sanitise_study_name refuses."""
+    clean = sanitise_study_name(raw)
+    root = Path("input")
+    if not root.is_dir():
+        return clean
+    folders = [p.name for p in root.iterdir() if p.is_dir()]
+    # An exact spelling wins: older versions allowed Cohort and cohort side by side on
+    # Linux, and a request for one must never reach the other. Files are never studies.
+    if clean in folders:
+        return clean
+    return next((name for name in folders if name.lower() == clean.lower()), clean)
+
+
 def sanitise_study_name(raw: str) -> str:
     clean = re.sub(r"[^\w\s\-]", "", raw).strip()
     clean = re.sub(r"\s+", "_", clean)
     if not clean:
         raise ValueError("Study title is empty after sanitisation")
+    if clean.startswith("_"):
+        raise ValueError("A study name cannot start with _.")
     root = Path("input").resolve()
     resolved = (root / clean).resolve()
     if resolved == root or not resolved.is_relative_to(root):

@@ -1281,7 +1281,9 @@ function MapStudiesPage() {
                 </div>
               )}
               {saveMapping.isSuccess && (
-                <div className="text-sm text-success">Saved successfully.</div>
+                // Names the variable: after a save the page moves on to the next one,
+                // and a bare "Saved successfully." read as if that one were saved.
+                <div className="text-sm text-success">Saved {saveMapping.variables.variable}.</div>
               )}
               <button
                 onClick={handleSubmit}

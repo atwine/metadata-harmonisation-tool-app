@@ -17,6 +17,8 @@ export default defineConfig({
     // answers on every network the computer is on. Dockerfile.frontend sets
     // MHT_FRONTEND_HOST=0.0.0.0, which it needs inside the container; compose then
     // publishes that port on 127.0.0.1 only.
-    server: { host: process.env.MHT_FRONTEND_HOST || "127.0.0.1" },
+    // strictPort: if 8080 is taken, stop with an error instead of moving to 8081.
+    // The backend accepts saves only from the app's own ports (backend/main.py).
+    server: { host: process.env.MHT_FRONTEND_HOST || "127.0.0.1", strictPort: true },
   },
 });

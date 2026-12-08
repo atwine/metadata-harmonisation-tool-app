@@ -7,6 +7,7 @@ unless force_rerun=True.
 """
 from __future__ import annotations
 import ast
+from collections import defaultdict
 from pathlib import Path
 from typing import Callable, Optional
 
@@ -73,8 +74,9 @@ def get_relevant_context(
 
 # ── Phase 3: Embedding generation ────────────────────────────────────────────
 
-def embed_dataframe(df: pd.DataFrame, embed_fn: Callable) -> pd.DataFrame:
-    """Embed variable_name and description columns, deduplicating API calls."""
+def embed_dataframe(df: pd.DataFrame, embed_fn: Callable) -> tuple[pd.DataFrame, dict]:
+    """Embed variable_name and description columns, deduplicating API calls.
+    Returns the frame and the {text: vector} map it was built from."""
     all_texts = pd.unique(
         pd.concat([df["variable_name"].astype(str), df["description"].astype(str)])
     )
@@ -82,19 +84,34 @@ def embed_dataframe(df: pd.DataFrame, embed_fn: Callable) -> pd.DataFrame:
     df = df.copy()
     df["var_embeddings"]         = df["variable_name"].astype(str).map(embed_map)
     df["description_embeddings"] = df["description"].astype(str).map(embed_map)
-    return df
+    return df, embed_map
+
+
+def texts_sharing_an_embedding(embed_map: dict) -> int:
+    """How many different texts got exactly the same vector as some other text.
+    A working embedding model gives 0; a broken one (seen with nomic-embed-text on
+    Ollama 0.15.1, which gave every text of the same length one vector) gives many."""
+    # Texts that differ only in capitals or edge spaces ("Pneumonia " and "pneumonia")
+    # may share a vector in a healthy model, so they count as one text here.
+    texts_by_vector: dict[tuple, set[str]] = defaultdict(set)
+    for text, vector in embed_map.items():
+        texts_by_vector[tuple(vector)].add(str(text).strip().casefold())
+    return sum(len(texts) for texts in texts_by_vector.values() if len(texts) > 1)
 
 
 def get_embeddings(
     ai_config,
     force_rerun: bool = False,
     progress_cb: Optional[Callable[[str], None]] = None,
-):
+) -> int:
+    """Embeds the codebook and every study. Returns texts_sharing_an_embedding
+    over everything embedded in this run."""
     from storage.files import list_studies
     from core.ai_provider import AIProviderWrapper
 
     wrapper  = AIProviderWrapper(ai_config)
     embed_fn = wrapper.generate_embedding
+    embedded: dict = {}
 
     # Embed codebook
     cb_emb_path = Path("input/target_variables_with_embeddings.csv")
@@ -106,7 +123,8 @@ def get_embeddings(
             df = pd.read_csv(cb_path)
             if "description" not in df.columns:
                 df["description"] = df.get("variable_name", "")
-            df = embed_dataframe(df, embed_fn)
+            df, vectors = embed_dataframe(df, embed_fn)
+            embedded.update(vectors)
             df.to_csv(cb_emb_path, index=False)
 
     # Embed each study
@@ -122,8 +140,11 @@ def get_embeddings(
         df = pd.read_csv(auto_path)
         if "description" not in df.columns:
             df["description"] = df.get("variable_name", "")
-        df = embed_dataframe(df, embed_fn)
+        df, vectors = embed_dataframe(df, embed_fn)
+        embedded.update(vectors)
         df.to_csv(study_emb_path, index=False)
+
+    return texts_sharing_an_embedding(embedded)
 
 
 # ── Phase 4: Semantic recommendations ────────────────────────────────────────

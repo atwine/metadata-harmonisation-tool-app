@@ -1,0 +1,10 @@
+PASSED tests/test_afpo_short_values.py::test_short_real_names_still_match_exactly[Ga-Ga-Adangbe]
+PASSED tests/test_afpo_short_values.py::test_short_real_names_still_match_exactly[Ibo-Igbo]
+PASSED tests/test_afpo_short_values.py::test_short_real_names_still_match_exactly[Ewe-Ewe]
+PASSED tests/test_afpo_short_values.py::test_short_real_names_still_match_exactly[zulu-Zulu]
+PASSED tests/test_afpo_short_values.py::test_longer_misspellings_are_still_fuzzy_matched
+FAILED tests/test_afpo_short_values.py::test_one_or_two_letter_codes_are_not_matched[X]
+FAILED tests/test_afpo_short_values.py::test_one_or_two_letter_codes_are_not_matched[K]
+FAILED tests/test_afpo_short_values.py::test_one_or_two_letter_codes_are_not_matched[AB]
+FAILED tests/test_afpo_short_values.py::test_one_or_two_letter_codes_are_not_matched[o ]
+4 failed, 5 passed in 2.49s

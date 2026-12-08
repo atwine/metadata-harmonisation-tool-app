@@ -47,18 +47,18 @@ async def plain_message_for_text_that_is_too_long(request: Request, exc: Request
         return JSONResponse(status_code=422, content={"detail": " ".join(sentences)})
     return await request_validation_exception_handler(request, exc)
 
-ALLOWED_ORIGINS = [
-    "http://localhost:5173",
-    "http://localhost:4173",
-    "http://localhost:8788",
-    "http://localhost:8080",
-]
-ALLOWED_ORIGIN_REGEX = re.compile(r"http://localhost:\d+")
+# The app's own pages, under any of this computer's three names. `npm run dev` prints
+# the 127.0.0.1 one, so a page opened from that link must work too. Only the app's
+# ports count (8080 the app and Docker, 5173/4173 Vite dev/preview, 8788 wrangler):
+# a page from any other web server on this computer is treated like another website.
+APP_FRONTEND_PORTS = ("8080", "5173", "4173", "8788")
+ALLOWED_ORIGIN_REGEX = re.compile(
+    r"http://(localhost|127\.0\.0\.1|\[::1\]):(" + "|".join(APP_FRONTEND_PORTS) + ")"
+)
 STATE_CHANGING_METHODS = {"POST", "PUT", "PATCH", "DELETE"}
 
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=ALLOWED_ORIGINS,
     allow_origin_regex=ALLOWED_ORIGIN_REGEX.pattern,
     allow_methods=["*"],
     allow_headers=["*"],
@@ -74,7 +74,6 @@ async def refuse_cross_site_writes(request: Request, call_next):
     if (
         origin is not None
         and request.method in STATE_CHANGING_METHODS
-        and origin not in ALLOWED_ORIGINS
         and not ALLOWED_ORIGIN_REGEX.fullmatch(origin)
     ):
         return JSONResponse({"detail": "Cross-site request refused"}, status_code=403)

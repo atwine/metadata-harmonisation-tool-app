@@ -1,0 +1,79 @@
+ERROR    uvicorn.error:errors.py:82 failure in study upload save: FileExistsError
+PASSED tests/test_numeric_local_address.py::test_a_page_on_this_computer_can_save[http://localhost:8080]
+PASSED tests/test_numeric_local_address.py::test_a_page_on_this_computer_can_save[http://localhost:5173]
+PASSED tests/test_numeric_local_address.py::test_a_page_on_this_computer_can_save[http://localhost:4173]
+PASSED tests/test_numeric_local_address.py::test_a_page_on_this_computer_can_save[http://localhost:8788]
+PASSED tests/test_numeric_local_address.py::test_a_page_on_this_computer_can_save[http://127.0.0.1:8080]
+PASSED tests/test_numeric_local_address.py::test_a_page_on_this_computer_can_save[http://127.0.0.1:5173]
+PASSED tests/test_numeric_local_address.py::test_a_page_on_this_computer_can_save[http://127.0.0.1:4173]
+PASSED tests/test_numeric_local_address.py::test_a_page_on_this_computer_can_save[http://127.0.0.1:8788]
+PASSED tests/test_numeric_local_address.py::test_a_page_on_this_computer_can_save[http://[::1]:8080]
+PASSED tests/test_numeric_local_address.py::test_a_page_on_this_computer_can_save[http://[::1]:5173]
+PASSED tests/test_numeric_local_address.py::test_a_page_on_this_computer_can_save[http://[::1]:4173]
+PASSED tests/test_numeric_local_address.py::test_a_page_on_this_computer_can_save[http://[::1]:8788]
+PASSED tests/test_numeric_local_address.py::test_a_page_on_this_computer_can_read[http://localhost:8080]
+PASSED tests/test_numeric_local_address.py::test_a_page_on_this_computer_can_read[http://localhost:5173]
+PASSED tests/test_numeric_local_address.py::test_a_page_on_this_computer_can_read[http://localhost:4173]
+PASSED tests/test_numeric_local_address.py::test_a_page_on_this_computer_can_read[http://localhost:8788]
+PASSED tests/test_numeric_local_address.py::test_a_page_on_this_computer_can_read[http://127.0.0.1:8080]
+PASSED tests/test_numeric_local_address.py::test_a_page_on_this_computer_can_read[http://127.0.0.1:5173]
+PASSED tests/test_numeric_local_address.py::test_a_page_on_this_computer_can_read[http://127.0.0.1:4173]
+PASSED tests/test_numeric_local_address.py::test_a_page_on_this_computer_can_read[http://127.0.0.1:8788]
+PASSED tests/test_numeric_local_address.py::test_a_page_on_this_computer_can_read[http://[::1]:8080]
+PASSED tests/test_numeric_local_address.py::test_a_page_on_this_computer_can_read[http://[::1]:5173]
+PASSED tests/test_numeric_local_address.py::test_a_page_on_this_computer_can_read[http://[::1]:4173]
+PASSED tests/test_numeric_local_address.py::test_a_page_on_this_computer_can_read[http://[::1]:8788]
+PASSED tests/test_numeric_local_address.py::test_other_pages_still_cannot_save_or_read[https://evil.example]
+PASSED tests/test_numeric_local_address.py::test_other_pages_still_cannot_save_or_read[http://127.0.0.1.evil.example:8080]
+PASSED tests/test_numeric_local_address.py::test_other_pages_still_cannot_save_or_read[http://localhost.evil.example:8080]
+PASSED tests/test_numeric_local_address.py::test_other_pages_still_cannot_save_or_read[http://127.0.0.2:8080]
+PASSED tests/test_numeric_local_address.py::test_other_pages_still_cannot_save_or_read[https://127.0.0.1:8080]
+PASSED tests/test_numeric_local_address.py::test_other_pages_still_cannot_save_or_read[http://127.0.0.1:]
+PASSED tests/test_numeric_local_address.py::test_other_pages_still_cannot_save_or_read[null]
+PASSED tests/test_study_name_rules_everywhere.py::test_a_name_of_100_characters_is_accepted
+FAILED tests/test_numeric_local_address.py::test_other_pages_still_cannot_save_or_read[http://localhost]
+FAILED tests/test_numeric_local_address.py::test_other_pages_still_cannot_save_or_read[http://127.0.0.1]
+FAILED tests/test_numeric_local_address.py::test_other_pages_still_cannot_save_or_read[http://localhost:3000]
+FAILED tests/test_numeric_local_address.py::test_other_pages_still_cannot_save_or_read[http://127.0.0.1:9999]
+FAILED tests/test_numeric_local_address.py::test_other_pages_still_cannot_save_or_read[http://[::1]:8000]
+FAILED tests/test_numeric_local_address.py::test_other_pages_still_cannot_save_or_read[http://localhost:80800]
+FAILED tests/test_study_name_rules_everywhere.py::test_delete_with_other_capitals_removes_the_study_and_its_mappings
+FAILED tests/test_study_name_rules_everywhere.py::test_mapping_routes_with_other_capitals_reach_the_same_study
+FAILED tests/test_study_name_rules_everywhere.py::test_downloads_with_other_capitals_reach_the_same_study
+FAILED tests/test_study_name_rules_everywhere.py::test_reserved_device_names_are_refused_clearly[CON]
+FAILED tests/test_study_name_rules_everywhere.py::test_reserved_device_names_are_refused_clearly[nul]
+FAILED tests/test_study_name_rules_everywhere.py::test_reserved_device_names_are_refused_clearly[Com1]
+FAILED tests/test_study_name_rules_everywhere.py::test_reserved_device_names_are_refused_clearly[LPT9]
+FAILED tests/test_study_name_rules_everywhere.py::test_reserved_device_names_are_refused_clearly[aux]
+FAILED tests/test_study_name_rules_everywhere.py::test_a_very_long_name_is_refused_clearly
+15 failed, 32 passed in 8.37s
+E   SyntaxError: unterminated string literal (detected at line 126)
+ERROR tests/test_study_name_rules_everywhere.py
+!!!!!!!!!!!!!!!!!!! Interrupted: 1 error during collection !!!!!!!!!!!!!!!!!!!!
+1 error in 0.50s
+C:\Users\ic\OneDrive\Desktop\instruction-follower\.claude\worktrees\elastic-cannon-0f3753\tests\test_study_name_rules_everywhere.py:71: AssertionError
+C:\Users\ic\OneDrive\Desktop\instruction-follower\.claude\worktrees\elastic-cannon-0f3753\tests\test_study_name_rules_everywhere.py:71: AssertionError
+C:\Users\ic\OneDrive\Desktop\instruction-follower\.claude\worktrees\elastic-cannon-0f3753\.venv\Lib\site-packages\starlette\middleware\errors.py:186: in __call__
+C:\Users\ic\OneDrive\Desktop\instruction-follower\.claude\worktrees\elastic-cannon-0f3753\.venv\Lib\site-packages\starlette\middleware\errors.py:164: in __call__
+    await self.app(scope, receive_or_disconnect, send_no_error)
+C:\Program Files\Python312\Lib\shutil.py:621: in onerror
+onerror = <function _rmtree_unsafe.<locals>.onerror at 0x0000020DB4BD1440>
+E   NotADirectoryError: [WinError 267] The directory name is invalid: 'input\\README'
+<frozen os>:366: NotADirectoryError
+C:\Users\ic\OneDrive\Desktop\instruction-follower\.claude\worktrees\elastic-cannon-0f3753\tests\test_study_name_rules_everywhere.py:143: AssertionError
+PASSED tests/test_study_name_rules_everywhere.py::test_delete_with_other_capitals_removes_the_study_and_its_mappings
+PASSED tests/test_study_name_rules_everywhere.py::test_mapping_routes_with_other_capitals_reach_the_same_study
+PASSED tests/test_study_name_rules_everywhere.py::test_downloads_with_other_capitals_reach_the_same_study
+PASSED tests/test_study_name_rules_everywhere.py::test_reserved_device_names_are_refused_clearly[CON]
+PASSED tests/test_study_name_rules_everywhere.py::test_reserved_device_names_are_refused_clearly[nul]
+PASSED tests/test_study_name_rules_everywhere.py::test_reserved_device_names_are_refused_clearly[Com1]
+PASSED tests/test_study_name_rules_everywhere.py::test_reserved_device_names_are_refused_clearly[LPT9]
+PASSED tests/test_study_name_rules_everywhere.py::test_reserved_device_names_are_refused_clearly[aux]
+PASSED tests/test_study_name_rules_everywhere.py::test_a_very_long_name_is_refused_clearly
+PASSED tests/test_study_name_rules_everywhere.py::test_a_name_of_100_characters_is_accepted
+SKIPPED [1] tests\test_study_name_rules_everywhere.py:123: this file system ignores capitals, so the two folders cannot both exist
+FAILED tests/test_study_name_rules_everywhere.py::test_reserved_device_names_are_refused_clearly[COM\xb9]
+FAILED tests/test_study_name_rules_everywhere.py::test_reserved_device_names_are_refused_clearly[lpt\xb3]
+FAILED tests/test_study_name_rules_everywhere.py::test_a_file_in_input_is_never_treated_as_a_study
+FAILED tests/test_study_name_rules_everywhere.py::test_afpo_gaps_are_logged_under_the_study_as_its_folder_is_spelt
+4 failed, 10 passed, 1 skipped in 3.62s

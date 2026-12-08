@@ -9,16 +9,23 @@ from core.errors import CSV_UNREADABLE, log_failure
 from models.schemas import Study, StudyUploadResponse
 from storage import db
 from storage.files import (
+    StudyNameTaken,
+    check_new_study_name,
+    existing_study_named,
     get_study_status,
     list_studies,
     read_capped,
     read_csv_robust,
     sanitise_study_name,
+    save_study,
+    study_name_in_use,
     validate_pdf_magic,
 )
 from core.validation import validate_study_variables_df
 
 router = APIRouter()
+
+NAME_TAKEN = "A study called %s already exists. Delete it first, or choose another name."
 
 
 @router.post("/upload", response_model=StudyUploadResponse)
@@ -30,8 +37,12 @@ async def upload_study(
 ):
     try:
         study_name = sanitise_study_name(study_title)
+        check_new_study_name(study_name)
     except ValueError as e:
         raise HTTPException(400, str(e))
+    taken = existing_study_named(study_name)
+    if taken:
+        raise HTTPException(409, NAME_TAKEN % taken)
 
     # Variables CSV
     vars_content = await read_capped(variables_file, 10 * 1024 * 1024)
@@ -51,35 +62,40 @@ async def upload_study(
     if errors:
         raise HTTPException(400, "; ".join(errors))
 
-    # Create study directory and save variables
-    study_dir = Path("input") / study_name
-    study_dir.mkdir(parents=True, exist_ok=True)
-    vars_df.to_csv(study_dir / "dataset_variables.csv", index=False)
-
-    has_example = False
-    has_pdf = False
-
+    # Every file is read and checked before anything is written, so a refused
+    # upload leaves nothing behind.
+    ex_content = None
     if example_data_file and example_data_file.filename:
         ex_content = await read_capped(example_data_file, 100 * 1024 * 1024)
         if ex_content is None:
             raise HTTPException(400, "Example data file exceeds 100 MB limit")
-        (study_dir / "example_data.csv").write_bytes(ex_content)
-        has_example = True
 
+    pdf_content = None
     if context_pdf and context_pdf.filename:
         pdf_content = await read_capped(context_pdf, 50 * 1024 * 1024)
         if pdf_content is None:
             raise HTTPException(400, "PDF exceeds 50 MB limit")
         if not validate_pdf_magic(pdf_content):
-            raise HTTPException(400, "Uploaded file is not a valid PDF (bad magic bytes)")
-        (study_dir / "context.pdf").write_bytes(pdf_content)
-        has_pdf = True
+            raise HTTPException(400, "The context document is not a PDF file.")
+
+    files = {"dataset_variables.csv": vars_df.to_csv(index=False).encode("utf-8")}
+    if ex_content is not None:
+        files["example_data.csv"] = ex_content
+    if pdf_content is not None:
+        files["context.pdf"] = pdf_content
+    try:
+        save_study(study_name, files)
+    except StudyNameTaken as e:
+        raise HTTPException(409, NAME_TAKEN % e.existing)
+    except OSError as e:
+        log_failure("study upload save", e)
+        raise HTTPException(500, "The study could not be saved.")
 
     return StudyUploadResponse(
         study_name=study_name,
         variable_count=len(vars_df),
-        has_example_data=has_example,
-        has_context_pdf=has_pdf,
+        has_example_data=ex_content is not None,
+        has_context_pdf=pdf_content is not None,
         warnings=warnings,
     )
 
@@ -118,16 +134,17 @@ async def list_studies_endpoint():
 @router.delete("/{study_name}")
 async def delete_study(study_name: str):
     try:
-        safe_name = sanitise_study_name(study_name)
+        safe_name = study_name_in_use(study_name)
     except ValueError as e:
         raise HTTPException(400, str(e))
 
-    # sanitise_study_name has already checked the name stays inside input/.
+    # study_name_in_use has already checked the name stays inside input/.
     # A link is removed as a link, never followed into the folder it points at.
     study_dir = Path("input") / safe_name
     if study_dir.is_symlink():
         study_dir.unlink()
-    elif study_dir.exists():
+    elif study_dir.is_dir():
+        # Only a folder is a study: a file that happens to share the name is left alone.
         shutil.rmtree(study_dir)
 
     db.delete_study_data(safe_name)

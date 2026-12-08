@@ -15,6 +15,7 @@ import {
 } from "lucide-react";
 import { OLLAMA_BASE_URL, OLLAMA_CHAT_MODEL, OLLAMA_EMBEDDING_MODEL } from "@/lib/ollamaDefaults";
 import { useAIConfigStore } from "@/stores/aiConfigStore";
+import { useWizardStore } from "@/stores/wizardStore";
 import { api, useTestConnection, useProviderModels } from "@/api/client";
 import type { AIConfig, AIProviderId, ProviderSlot } from "@/types";
 import type { SlotTestResult } from "@/api/client";
@@ -398,6 +399,10 @@ function AIConfigPanel() {
 
 export function Sidebar() {
   const location = useLocation();
+  useEffect(() => {
+    // `persist` is absent when the browser blocks session storage.
+    void useWizardStore.persist?.rehydrate();
+  }, []);
   return (
     <aside className="fixed top-0 left-0 h-screen w-[350px] bg-surface border-r flex flex-col z-30">
       <div className="px-4 py-3 flex items-center gap-3">
@@ -433,11 +438,14 @@ export function Sidebar() {
         })}
       </nav>
       <div className="border-t" />
-      <div className="overflow-y-auto flex-shrink-0 max-h-[60vh]">
+      {/* The panel may shrink (it used to be flex-shrink-0) to the space left under
+          the menu and scrolls inside itself, so Test Connection stays reachable on
+          short screens. */}
+      <div className="overflow-y-auto max-h-[60vh]">
         <AIConfigPanel />
       </div>
       <div className="border-t" />
-      <div className="px-4 py-2 text-base text-text-secondary shrink-0">v0.8.26</div>
+      <div className="px-4 py-2 text-base text-text-secondary shrink-0">v0.8.27</div>
     </aside>
   );
 }

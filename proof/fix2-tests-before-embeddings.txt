@@ -1,0 +1,12 @@
+E       TypeError: '>' not supported between instances of 'NoneType' and 'int'
+C:\Users\ic\OneDrive\Desktop\instruction-follower\.claude\worktrees\elastic-cannon-0f3753\tests\test_identical_embeddings_warning.py:52: TypeError
+C:\Users\ic\OneDrive\Desktop\instruction-follower\.claude\worktrees\elastic-cannon-0f3753\tests\test_identical_embeddings_warning.py:58: AssertionError
+C:\Users\ic\OneDrive\Desktop\instruction-follower\.claude\worktrees\elastic-cannon-0f3753\tests\test_identical_embeddings_warning.py:67: AssertionError
+tests\test_identical_embeddings_warning.py:89: AssertionError
+PASSED tests/test_identical_embeddings_warning.py::test_no_warning_when_nothing_is_shared[0]
+PASSED tests/test_identical_embeddings_warning.py::test_no_warning_when_nothing_is_shared[None]
+FAILED tests/test_identical_embeddings_warning.py::test_a_model_that_ignores_the_words_is_reported
+FAILED tests/test_identical_embeddings_warning.py::test_a_working_model_reports_nothing
+FAILED tests/test_identical_embeddings_warning.py::test_repeated_text_is_not_counted
+FAILED tests/test_identical_embeddings_warning.py::test_the_initialise_log_shows_a_warning
+4 failed, 2 passed in 2.92s

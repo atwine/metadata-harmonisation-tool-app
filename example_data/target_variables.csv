@@ -2,10 +2,10 @@ variable_name,description,dType,Unit,Categories,Unit Example,Ontology Code,URL,A
 date,Date,datetime,YYYY-MM-DD,,2023/06/26,NCIT:C25164,http://purl.obolibrary.org/obo/NCIT_C25164,
 time (local),Time,datetime,hh:mm:ss,,12:12:12,NCIT:C25207,http://purl.obolibrary.org/obo/NCIT_C25207,EFO:0000721
 dob,Birth Date,datetime,YYYY-MM-DD,,2023/06/26,NCIT:C68615,http://purl.obolibrary.org/obo/NCIT_C68615,EFO:0004950
-country,Country,string,ISO 3166-1 alpha-3 codes,,ZAF,NCIT:C25464,http://purl.obolibrary.org/obo/NCIT_C25464,"SIO:000664, HANCEstringO:0003"
+country,Country,string,ISO 3166-1 alpha-3 codes,,ZAF,NCIT:C25464,http://purl.obolibrary.org/obo/NCIT_C25464,"SIO:000664, HANCESTRO:0003"
 patient_id,Patient Identifier,string,,,BA112,NCIT:C164337,http://purl.obolibrary.org/obo/NCIT_C164337,NCIT:C16960
 age_enrolment,Age-Years,integer,years,,62,NCIT:C37908,http://purl.obolibrary.org/obo/NCIT_C37908,EFO:0000246
-sex,Sex,string,categorical,"Male', 'Female', 'integerersex'",Female,NCIT:C28421,http://purl.obolibrary.org/obo/NCIT_C28421,"PATO:0001894, OMIT:0013619"
+sex,Sex,string,categorical,"Male', 'Female', 'intersex'",Female,NCIT:C28421,http://purl.obolibrary.org/obo/NCIT_C28421,"PATO:0001894, OMIT:0013619"
 height,Height,float,cm,,,NCIT:C25347,http://purl.obolibrary.org/obo/NCIT_C25347,EFO:0004339
 weight,Body Weight,integer,kg,,52,NCIT:C81328,http://purl.obolibrary.org/obo/NCIT_C81328,"PATO:0000128, SCDO:0000152, EFO:0004338"
 bmi,Body Mass Index,integer,kg/m2,,24,NCIT:C16358,http://purl.obolibrary.org/obo/NCIT_C16358,"EFO:0004340, OMIT:0016586, ExO:0000105, CMO:0000105"
@@ -26,7 +26,7 @@ hospital_admission,Hospitalization,string,binary,"yes', 'no'",yes,SCDO:0000573,h
 gastroenteritis ,Gastroenteritis,string,binary,"yes', 'no'",yes,NCIT:C34632,http://purl.obolibrary.org/obo/NCIT_C34632,
 pneumonia ,Pneumonia ,string,binary,"yes', 'no'",yes,NCIT:C3333,http://purl.obolibrary.org/obo/NCIT_C3333,
 urinary_tract_infection,Urinary Tract Infection ,string,binary,"yes', 'no'",yes,NCIT:C50791,http://purl.obolibrary.org/obo/NCIT_C50791,
-groupb_stringep_infection ,Group B streptococcus Infection ,string,binary,"yes', 'no'",yes,NCIT:C87168,http://purl.obolibrary.org/obo/NCIT_C87168,
+groupb_strep_infection ,Group B streptococcus Infection ,string,binary,"yes', 'no'",yes,NCIT:C87168,http://purl.obolibrary.org/obo/NCIT_C87168,
 hiv_status,HIV Status,string,binary,"positive', 'negative'",positive,NCIT:C157155,http://purl.obolibrary.org/obo/NCIT_C157155,
 tb_status,Tuberculosis,string,binary,"positive', 'negative'",positive,NCIT:C3423,http://purl.obolibrary.org/obo/NCIT_C3423,"DOID:399, MONDO:0018076"
 haemoglobin,Hemoglobin,float,g/dL,,8.2,NCIT:C16676,http://purl.obolibrary.org/obo/NCIT_C16676,"CHEBI:35143, FMA:62293, NCIT:C64848"
