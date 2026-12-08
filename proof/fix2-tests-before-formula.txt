@@ -1,0 +1,17 @@
+        assert result.returncode == 0, result.stderr
+        assert app_frame.to_dict("records") == read_cells(out).to_dict("records")
+>       assert row["Weight lb"] == "173.28156"
+E       AssertionError: assert '173.28155999999998' == '173.28156'
+C:\Users\ic\OneDrive\Desktop\instruction-follower\.claude\worktrees\elastic-cannon-0f3753\tests\test_formula_results_and_messages.py:31: AssertionError
+        assert r.status_code == 200, r.text
+>       assert r.json()["preview"][0]["transformed"] == "173.28156"
+E       AssertionError: assert '173.28155999999998' == '173.28156'
+C:\Users\ic\OneDrive\Desktop\instruction-follower\.claude\worktrees\elastic-cannon-0f3753\tests\test_formula_results_and_messages.py:47: AssertionError
+        assert r.json()["valid"] is False
+>       assert "node" not in message.lower()
+E       AssertionError: assert 'node' not in 'unsupported...n node: call'
+C:\Users\ic\OneDrive\Desktop\instruction-follower\.claude\worktrees\elastic-cannon-0f3753\tests\test_formula_results_and_messages.py:55: AssertionError
+FAILED tests/test_formula_results_and_messages.py::test_app_and_script_give_the_rounded_result
+FAILED tests/test_formula_results_and_messages.py::test_preview_shows_the_rounded_result
+FAILED tests/test_formula_results_and_messages.py::test_a_refused_formula_says_what_is_allowed
+3 failed in 4.52s

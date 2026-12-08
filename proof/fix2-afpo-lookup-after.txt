@@ -1,0 +1,13 @@
+# AfPO lookup after the fix (measured in Chrome, study AfPO_Uganda_Clinical, variable "tribe")
+Input        -> Result
+Baganda      -> Ganda, synonym, 100%
+Lango        -> Lango, exact, 100%
+Muganda      -> Ganda, synonym, 100%
+Acholi       -> Acholi, exact, 100%
+Ganda        -> Ganda, exact, 100%
+Luo tribe    -> Luo, word, 90%
+Yorub        -> Yoruba, fuzzy, 90%
+Bafumbira    -> not found (not in AfPO)
+X            -> not found   (before: Tsonga, fuzzy, 90%)
+unk          -> not found   (before: Yalunka, fuzzy, 90%)
+oth          -> not found   (before: Sotho, fuzzy, 90%)

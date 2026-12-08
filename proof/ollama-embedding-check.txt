@@ -1,0 +1,10 @@
+# Local Ollama embedding check (measured 2026-12-08)
+Ollama version: {"version":"0.15.1"}
+nomic-embed-text:latest  Date                 first 4 numbers: [-0.0014, 0.0021, -0.157, 0.0098]
+nomic-embed-text:latest  Time                 first 4 numbers: [-0.0014, 0.0021, -0.157, 0.0098]
+nomic-embed-text:latest  Birth Date           first 4 numbers: [-0.0054, 0.0129, -0.1661, 0.0028]
+nomic-embed-text:latest  Patient Identifier   first 4 numbers: [-0.0054, 0.0129, -0.1661, 0.0028]
+llama3.1:8b              Date                 first 4 numbers: [-0.0063, -0.0277, -0.0106, 0.0019]
+llama3.1:8b              Time                 first 4 numbers: [0.0122, 0.0007, 0.0179, -0.0072]
+llama3.1:8b              Birth Date           first 4 numbers: [-0.0219, -0.0012, -0.0033, -0.0074]
+llama3.1:8b              Patient Identifier   first 4 numbers: [-0.0004, -0.004, 0.0061, -0.0007]
